@@ -1,6 +1,8 @@
 import "server-only";
+import { rootCertificates } from "node:tls";
 import { attachDatabasePool } from "@vercel/functions";
 import { Pool, type PoolClient } from "pg";
+import supabaseCa from "./supabase-ca.json";
 
 export type Row = Record<string, unknown>;
 export type Sql = {
@@ -22,13 +24,13 @@ function connect(url: string): Db {
   const isLocal = ["localhost", "127.0.0.1"].includes(parsed.hostname);
   // `ssl` below decides; pg would let the URL's own setting override it.
   parsed.searchParams.delete("sslmode");
-  const ca = process.env.DATABASE_CA_CERT;
   const pool = new Pool({
     connectionString: parsed.toString(),
     max: 5,
     idleTimeoutMillis: 5_000,
     connectionTimeoutMillis: 10_000,
-    ssl: isLocal ? false : ca ? { ca } : true,
+    // Supabase signs with its own authority, so trust that one too. Never skip the check.
+    ssl: isLocal ? false : { ca: [...rootCertificates, supabaseCa.pem] },
   });
   pool.on("error", (error) => console.error("db pool", error.message));
   if (process.env.VERCEL) attachDatabasePool(pool);

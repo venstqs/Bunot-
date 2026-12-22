@@ -1,14 +1,18 @@
 // Applies supabase/migrations/*.sql, in order, each one once and in its own transaction.
 // Usage: node --env-file=<file with POSTGRES_URL_NON_POOLING> scripts/migrate.mjs
 import { readdir, readFile } from "node:fs/promises";
+import { rootCertificates } from "node:tls";
 import pg from "pg";
+import supabaseCa from "../src/server/supabase-ca.json" with { type: "json" };
 
 const raw = process.env.POSTGRES_URL_NON_POOLING ?? process.env.POSTGRES_URL;
 if (!raw) throw new Error("Set POSTGRES_URL_NON_POOLING");
 const url = new URL(raw);
 url.searchParams.delete("sslmode");
-const ca = process.env.DATABASE_CA_CERT;
-const client = new pg.Client({ connectionString: url.toString(), ssl: ca ? { ca } : true });
+const client = new pg.Client({
+  connectionString: url.toString(),
+  ssl: { ca: [...rootCertificates, supabaseCa.pem] },
+});
 await client.connect();
 try {
   // Outside `public`, so the API roles have no path to it.
