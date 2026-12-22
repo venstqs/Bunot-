@@ -1,17 +1,20 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { useElderMode } from "@/components/providers/ElderModeProvider";
 import { Button, Modal, buttonClasses } from "@/components/ui";
 import { BunotSlip } from "./BunotSlip";
+import { Faq } from "./Faq";
+import { HulaPreview } from "./HulaPreview";
+import { TvPreview } from "./TvPreview";
 
 /** The month, in order. Dates follow a room exchanging on Dec 24 with a 5-day Hula Week. */
 const MONTH = [
   {
     when: "Early December",
     title: "Everyone joins",
-    body: "Open the link from the group chat, tap your name and set a 4-digit PIN. Add up to three wishes.",
+    body: "Open the link from the group chat, tap your name and set a 4‑digit PIN. Add up to three wishes.",
   },
   {
     when: "Draw day",
@@ -30,6 +33,20 @@ const MONTH = [
   },
 ] as const;
 
+const SECRETS = [
+  { what: "Your monito", until: "Only you ever see who you drew. Not the organizer, not the person next to you." },
+  { what: "Who sent a hint", until: "Hints arrive with the day, never a name." },
+  { what: "Everyone's guesses", until: "Sealed until Reveal Night, so no one can play off anyone else." },
+  { what: "Each Liham", until: "Sealed until its own moment on the TV." },
+] as const;
+
+const FAMILY = [
+  { title: "Any phone, even Lola's", body: "It runs in the browser on old Androids, iPhones, laptops and smart TVs." },
+  { title: "Big text with one tap", body: "Bigger words and one button per screen, for anyone who needs it." },
+  { title: "No accounts", body: "No email, no password, no sign-up. A name and a 4‑digit PIN." },
+  { title: "Your budget, in pesos", body: "Set it once, and everyone sees it next to their monito's wishes." },
+] as const;
+
 const POINTS = [
   {
     award: "Best Detective",
@@ -39,9 +56,26 @@ const POINTS = [
   { award: "Consistent Santa", rule: "5 points for sending a hint every single day." },
 ] as const;
 
+function Section(props: { id: string; title: string; intro?: string; children: ReactNode }) {
+  return (
+    <section aria-labelledby={props.id} className="border-t border-border-subtle py-16 sm:py-20">
+      <h2 id={props.id} className="font-condensed text-[clamp(2.75rem,9vw,4rem)] leading-[0.95] font-extrabold">
+        {props.title}
+      </h2>
+      {props.intro ? <p className="mt-4 max-w-[36rem] text-lg leading-relaxed text-muted">{props.intro}</p> : null}
+      {props.children}
+    </section>
+  );
+}
+
 export function LandingContent() {
   const { isElder } = useElderMode();
   const [createOpen, setCreateOpen] = useState(false);
+  const create = (
+    <Button size="lg" onClick={() => setCreateOpen(true)}>
+      Create a room
+    </Button>
+  );
 
   return (
     <div className="mx-auto w-full max-w-5xl px-5 sm:px-8">
@@ -55,9 +89,7 @@ export function LandingContent() {
             from their own phone. Then a week of hints, and the big reveal on the TV.
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
-            <Button size="lg" onClick={() => setCreateOpen(true)}>
-              Create a room
-            </Button>
+            {create}
             <p className="text-sm text-muted">Got a link from family? Just open it.</p>
           </div>
         </div>
@@ -67,10 +99,7 @@ export function LandingContent() {
 
       {!isElder ? (
         <>
-          <section aria-labelledby="month-heading" className="border-t border-border-subtle py-14">
-            <h2 id="month-heading" className="font-condensed text-5xl leading-none font-extrabold">
-              How the month goes
-            </h2>
+          <Section id="month-heading" title="How the month goes">
             <ol className="mt-10 grid gap-x-10 md:grid-cols-4">
               {MONTH.map((step, i) => (
                 <li
@@ -89,12 +118,75 @@ export function LandingContent() {
                 </li>
               ))}
             </ol>
+          </Section>
+
+          <section
+            aria-labelledby="hula-heading"
+            className="grid items-center gap-12 border-t border-border-subtle py-16 sm:py-20 md:grid-cols-2"
+          >
+            <div>
+              <h2 id="hula-heading" className="font-condensed text-[clamp(2.75rem,9vw,4rem)] leading-[0.95] font-extrabold">
+                Isang hint, isang hula, araw-araw.
+              </h2>
+              <p className="mt-4 max-w-[30rem] text-lg leading-relaxed text-muted">
+                Every morning your Santa sends one true hint, answering a prompt like &ldquo;Describe yourself
+                as a merienda.&rdquo; You pick who you think it is. Change your mind tomorrow.
+              </p>
+              <p className="mt-4 max-w-[30rem] leading-relaxed text-muted">
+                Prompts come in English and Taglish, and the organizer can hide a hint that gives too much
+                away.
+              </p>
+            </div>
+            <HulaPreview />
           </section>
 
-          <section aria-labelledby="points-heading" className="border-t border-border-subtle py-14">
-            <h2 id="points-heading" className="font-condensed text-5xl leading-none font-extrabold">
-              Points on Reveal Night
-            </h2>
+          <Section
+            id="reveal-heading"
+            title="Reveal Night, sa TV"
+            intro="Put the room on the TV and run it from the organizer's phone. Each person gets their moment: the guess, the real Santa, then the Liham their Santa wrote them."
+          >
+            <div className="mt-12">
+              <TvPreview />
+            </div>
+          </Section>
+
+          <section
+            aria-labelledby="secret-heading"
+            className="grid gap-10 border-t border-border-subtle py-16 sm:py-20 md:grid-cols-[1fr_1.3fr]"
+          >
+            <div>
+              <h2 id="secret-heading" className="font-condensed text-[clamp(3.25rem,12vw,5.5rem)] leading-[0.9] font-extrabold">
+                Walang silipan.
+              </h2>
+              <p className="mt-4 max-w-[26rem] text-lg leading-relaxed text-muted">
+                No peeking, not even for the organizer. Each secret stays sealed until its moment.
+              </p>
+            </div>
+            <dl className="space-y-7">
+              {SECRETS.map((s) => (
+                <div key={s.what} className="grid grid-cols-[auto_1fr] gap-x-4">
+                  <span aria-hidden="true" className="mt-1.5 h-4 w-3 rounded-[3px] bg-gold" />
+                  <div>
+                    <dt className="font-display text-xl font-bold">{s.what}</dt>
+                    <dd className="mt-1 leading-relaxed text-muted">{s.until}</dd>
+                  </div>
+                </div>
+              ))}
+            </dl>
+          </section>
+
+          <Section id="family-heading" title="Para sa buong pamilya">
+            <div className="mt-10 grid gap-x-12 gap-y-8 sm:grid-cols-2">
+              {FAMILY.map((f) => (
+                <div key={f.title}>
+                  <h3 className="text-xl font-bold">{f.title}</h3>
+                  <p className="mt-1.5 max-w-[26rem] leading-relaxed text-muted">{f.body}</p>
+                </div>
+              ))}
+            </div>
+          </Section>
+
+          <Section id="points-heading" title="Points on Reveal Night">
             <dl className="mt-8 divide-y divide-border-subtle">
               {POINTS.map((p) => (
                 <div key={p.award} className="grid gap-1 py-5 sm:grid-cols-[14rem_1fr] sm:gap-8">
@@ -103,6 +195,22 @@ export function LandingContent() {
                 </div>
               ))}
             </dl>
+          </Section>
+
+          <Section id="faq-heading" title="Mga tanong">
+            <div className="mt-8">
+              <Faq />
+            </div>
+          </Section>
+
+          <section className="border-t border-border-subtle py-20 text-center sm:py-28">
+            <h2 className="font-condensed text-[clamp(3.25rem,13vw,6rem)] leading-[0.9] font-extrabold">
+              Handa na ang tambiolo.
+            </h2>
+            <p className="mx-auto mt-4 max-w-[28rem] text-lg leading-relaxed text-muted">
+              A room name, a budget, the exchange date and everyone&apos;s names. That&apos;s all you need.
+            </p>
+            <div className="mt-8 flex justify-center">{create}</div>
           </section>
         </>
       ) : null}

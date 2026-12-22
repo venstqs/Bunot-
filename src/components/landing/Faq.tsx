@@ -1,0 +1,55 @@
+const QUESTIONS = [
+  {
+    q: "Do we need to download an app?",
+    a: "No. Bunot! is a website. Everyone opens the same link in the browser on their phone, laptop or TV.",
+  },
+  {
+    q: "Does everyone need an email or an account?",
+    a: "No. You tap your name and choose a 4‑digit PIN. That PIN is how you get back in on your own phone.",
+  },
+  {
+    q: "What if someone forgets their PIN?",
+    a: "The organizer can reset it, and that person sets a new one. After 5 wrong tries, a name locks for 15 minutes, so no one can guess their way in.",
+  },
+  {
+    q: "Can the organizer see who got whom?",
+    a: "No. The organizer runs the room but sees only their own monito, like everyone else.",
+  },
+  {
+    q: "Some of us shouldn't draw each other.",
+    a: "Mark them as a blocked pair when you set up the room, for couples, or siblings who always end up together. Last year's pairs are kept apart too.",
+  },
+  {
+    q: "How many people can play?",
+    a: "From 3 to 80 in one room: enough for the whole angkan.",
+  },
+  {
+    q: "Can the kids join?",
+    a: "Yes. Add them as players and mark them as kids. Big text mode helps Lolo and Lola read along.",
+  },
+  {
+    q: "What happens to our room after Christmas?",
+    a: "The room and everything in it, including wishes, hints and Liham, is deleted 60 days after the exchange.",
+  },
+] as const;
+
+export function Faq() {
+  return (
+    <div className="divide-y divide-border-subtle border-y border-border-subtle">
+      {QUESTIONS.map(({ q, a }) => (
+        <details key={q} className="group">
+          <summary className="flex min-h-[var(--bunot-touch-min)] cursor-pointer list-none items-center justify-between gap-4 py-5 font-display text-lg font-bold [&::-webkit-details-marker]:hidden">
+            {q}
+            <span
+              aria-hidden="true"
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-card text-xl leading-none text-gold transition-transform duration-150 group-open:rotate-45"
+            >
+              +
+            </span>
+          </summary>
+          <p className="max-w-[40rem] pb-6 leading-relaxed text-muted">{a}</p>
+        </details>
+      ))}
+    </div>
+  );
+}

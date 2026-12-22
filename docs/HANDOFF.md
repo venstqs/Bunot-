@@ -6,6 +6,20 @@ Newest entry on top. Contract requests stay in their section until Claude Code a
 
 None open.
 
+## 2026-12-22, Claude Code, product homepage
+
+At the user's request, Claude Code expanded the landing page at `/` into the full product homepage (again in Antigravity's folders, as asked by the user). Branch: `claude/0-ui-revision`.
+
+**Sections, top to bottom:** bunot slip hero, "How the month goes" timeline, Hula Week (`HulaPreview`), Reveal Night on a TV (`TvPreview`), "Walang silipan" (what stays secret), "Para sa buong pamilya", points, FAQ (`Faq`, native `<details>`), closing "Create a room". Big text mode still shows only the headline and the button.
+
+**For Antigravity**
+- The previews are still pictures built from markup (`aria-hidden`), not real screens. When the real Hula and TV screens exist, keep these in step with them.
+- Both "Create a room" buttons open the "comes next" dialog. Point them at the create-room wizard when it ships in Phase 1.
+- The FAQ promises: no app, no accounts, PIN reset by the organizer, a 15-minute lock after 5 wrong tries, the organizer cannot see pairs, blocked pairs, last year's pairs kept apart, 3 to 80 players, kids marked as kids, deletion 60 days after the exchange. All of these are in the plan. Deletion ships in Phase 5, and repeat-blocking depends on an open question.
+- The smoke test caught the TV picture reusing the mock Liham sentence it treats as a leak canary; the picture now uses different text.
+
+**Checked:** lint, typecheck, 63 unit tests, build, smoke test against `next start`; screenshots at 360, 390 and 1280 px with no horizontal overflow.
+
 ## 2026-12-22, Claude Code, Phase 0 review and UI revision
 
 At the user's request, Claude Code reviewed `ag/0-foundation` and **revised the UI in Antigravity's folders**: the user found it too generic. This was a one-time exception the user asked for; folder ownership is unchanged from here on. Branch: `claude/0-ui-revision`, built on top of `ag/0-foundation`.
