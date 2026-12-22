@@ -32,16 +32,16 @@ const wish = (title: string, note: string | null = null, url: string | null = nu
 });
 
 const roster: [name: string, wishes: WishInput[], isKid?: boolean][] = [
-  ["Tita Baby", [wish("Hand towels", "Any color but white"), wish("Coffee beans", "Barako, please")]],
-  ["Lola Nena", [wish("Warm slippers", "Size 6"), wish("Large-print crossword book")]],
-  ["Lolo Ben", [wish("Fishing hat")]],
-  ["Tito Boy", [wish("Barbecue tongs"), wish("Basketball socks", "Size 10"), wish("Car freshener")]],
-  ["Ate Joy", [wish("Tote bag", "Canvas, plain", "https://example.com/tote-bag")]],
-  ["Kuya Mark", [wish("USB-C cable", "2 meters"), wish("Mechanical pencil")]],
-  ["Tita Luz", [wish("Potted plant", "Low light")]],
-  ["Jun-jun", [wish("Toy dinosaur", "The green one!"), wish("Stickers")], true],
+  ["Aunt Baby", [wish("Hand towels", "Any color but white"), wish("Coffee beans", "Strong roast, please")]],
+  ["Grandma Nena", [wish("Warm slippers", "Size 6"), wish("Large-print crossword book")]],
+  ["Grandpa Ben", [wish("Fishing hat")]],
+  ["Uncle Boy", [wish("Barbecue tongs"), wish("Basketball socks", "Size 10"), wish("Car freshener")]],
+  ["Joy", [wish("Tote bag", "Canvas, plain", "https://example.com/tote-bag")]],
+  ["Mark", [wish("USB-C cable", "2 meters"), wish("Mechanical pencil")]],
+  ["Aunt Luz", [wish("Potted plant", "Low light")]],
+  ["Junior", [wish("Toy dinosaur", "The green one!"), wish("Stickers")], true],
   ["Bea", [wish("Watercolor set"), wish("Hair clips"), wish("Milk tea voucher")]],
-  ["Tito Rey", []],
+  ["Uncle Rey", []],
   ["Maria Cristina Villanueva-Santos", [wish("Scented candle", "Vanilla or lavender")]],
   ["Paolo", [wish("Phone stand"), wish("Notebook", "Dotted, A5")]],
 ];
@@ -51,7 +51,7 @@ export const mockPlayers: MockPlayer[] = roster.map(([displayName, wishes, isKid
   displayName,
   isOrganizer: i === 0,
   isKid,
-  managedBy: displayName === "Jun-jun" ? uuid(1, 5) : null,
+  managedBy: displayName === "Junior" ? uuid(1, 5) : null,
   wishes,
 }));
 
@@ -73,7 +73,7 @@ export const mockBlockedPairs = [
 export const mockPrompts: Prompt[] = (
   [
     ["Share something you both like.", "Magbigay ng bagay na pareho n'yong gusto."],
-    ["Describe yourself as a merienda.", "Kung merienda ka, ano ka at bakit?"],
+    ["Describe yourself as a snack.", "Kung merienda ka, ano ka at bakit?"],
     ["Hint at your favorite song.", "Mag-hint tungkol sa paborito mong kanta."],
     ["Recall a moment you shared.", "Mag-share ng moment na magkasama kayo."],
     ["Give your biggest hint yet!", "Last na 'to, ibigay na ang pinakamalaking hint!"],
@@ -82,12 +82,12 @@ export const mockPrompts: Prompt[] = (
 
 const hintTexts = [
   "We both like our coffee strong.",
-  "Turon ako: sweet, pero may crunch.",
-  "My favorite song is always on at videoke night.",
-  "Magkatabi tayo noong huling reunion.",
+  "If I were a snack, I'd be sweet with a little crunch.",
+  "My favorite song is always on at karaoke night.",
+  "We sat next to each other at the last reunion.",
   "You once borrowed my umbrella, and I have not forgotten.",
-  "I always get to the lumpia first.",
-  "Mas matanda ako sa tingin mo.",
+  "I always get to the spring rolls first.",
+  "I'm older than you think.",
 ];
 
 export const MOCK_HULA_DAYS = 5;
@@ -95,7 +95,7 @@ const hulaDays = Array.from({ length: MOCK_HULA_DAYS }, (_, d) => d + 1);
 
 export const mockHints: MockHint[] = mockPlayers.flatMap((p, i) =>
   hulaDays
-    // Ate Joy missed day 2, so not everyone is a Consistent Santa.
+    // Joy missed day 2, so not everyone is a Consistent Santa.
     .filter((day) => !(i === 4 && day === 2))
     .map((day) => ({
       id: uuid(3, i * 10 + day),
@@ -103,7 +103,7 @@ export const mockHints: MockHint[] = mockPlayers.flatMap((p, i) =>
       receiverId: mockAssignments.get(p.id)!,
       day,
       text: hintTexts[(i * 3 + day) % hintTexts.length]!,
-      // Hidden by the organizer: Kuya Mark sees his day 1 hint as hidden.
+      // Hidden by the organizer: Mark sees his day 1 hint as hidden.
       hidden: i === 10 && day === 1,
     })),
 );
@@ -115,7 +115,7 @@ const santaOf = (playerId: string) =>
   [...mockAssignments].find(([, receiver]) => receiver === playerId)![0];
 
 export const mockGuesses: MockGuess[] = mockPlayers.flatMap((p, i) => {
-  if (i === 9) return []; // Tito Rey never guesses: the "no final guess" card.
+  if (i === 9) return []; // Uncle Rey never guesses: the "no final guess" card.
   const santa = santaOf(p.id);
   const others = mockPlayers.filter((o) => o.id !== p.id && o.id !== santa);
   const from = rightFrom[i]!;
@@ -126,14 +126,14 @@ export const mockGuesses: MockGuess[] = mockPlayers.flatMap((p, i) => {
   }));
 });
 
-/** By giver id. Tito Rey wrote none: the "no Liham" card. */
+/** By giver id. Uncle Rey wrote none: the "no Liham" card. */
 export const mockLihams = new Map(
   mockPlayers
     .filter((_, i) => i !== 9)
     .map((p, i) => [
       p.id,
       i % 2 === 0
-        ? "Salamat sa lahat ng tulong mo sa pamilya ngayong taon. Hindi mo alam kung gaano kalaki ang nagawa mo. Mahal ka namin!"
+        ? "Thank you for everything you did for the family this year. You have no idea how much it meant to all of us. We love you!"
         : "Thank you for always making room at the table and for laughing at my jokes. Merry Christmas!",
     ]),
 );

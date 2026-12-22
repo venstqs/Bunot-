@@ -57,7 +57,7 @@ describe("inputs", () => {
     name: "Pasko",
     budgetPhp: 500,
     exchangeDate: "2027-12-24",
-    organizer: { displayName: "Tita Baby", pin: "1234" },
+    organizer: { displayName: "Aunt Baby", pin: "1234" },
     players: [{ displayName: "Bea" }, { displayName: "Paolo" }],
   };
 
@@ -75,7 +75,7 @@ describe("inputs", () => {
     ["a self-block", { blockedPairs: [["Bea", "bea"]] }],
     ["an impossible date", { exchangeDate: "2027-02-30" }],
     ["an unknown timezone", { timezone: "Mars/Olympus" }],
-    ["a short PIN", { organizer: { displayName: "Tita Baby", pin: "123" } }],
+    ["a short PIN", { organizer: { displayName: "Aunt Baby", pin: "123" } }],
   ])("rejects %s", (_, change) => {
     expect(CreateRoomRequest.safeParse({ ...base, ...change }).success).toBe(false);
   });

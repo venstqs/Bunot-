@@ -8,7 +8,7 @@ The source of truth is `src/lib/contract.ts`; this page explains it. Only Claude
 import { api, ApiRequestError } from "@/lib/api-client"; // real API
 import { createMockClient, mockPlayerId, mockRoom } from "@/lib/mocks"; // same methods, no backend
 
-const client = createMockClient({ status: "reveal", as: mockPlayerId("Tita Baby") });
+const client = createMockClient({ status: "reveal", as: mockPlayerId("Aunt Baby") });
 const state = await client.getReveal(mockRoom.code);
 ```
 
@@ -95,12 +95,12 @@ Differences from the table in `PLAN.md`:
 |---|---|
 | Each status | `status: "setup" \| "joining" \| "drawn" \| "hula" \| "reveal" \| "done"` |
 | Visitor who is not logged in | `as: null` |
-| Organizer | `as: mockPlayerId("Tita Baby")` |
+| Organizer | `as: mockPlayerId("Aunt Baby")` |
 | Names not joined yet | `status: "joining"` (8 of 12 joined) |
-| Hidden hint | the default player, Kuya Mark, in `hula` |
-| Kid with a manager | Jun-jun, managed by Ate Joy |
+| Hidden hint | the default player, Mark, in `hula` |
+| Kid with a manager | Junior, managed by Joy |
 | Long name | Maria Cristina Villanueva-Santos |
-| Monito with an empty wishlist | `as: mockPlayerId("Ate Joy")` |
+| Monito with an empty wishlist | `as: mockPlayerId("Joy")` |
 | Card with no final guess | `status: "reveal", revealAt: { index: 1, step: "guess" }` |
 | Card with no Liham | `status: "reveal", revealAt: { index: 0, step: "liham" }` |
 | Loading state | `delayMs: 1500` |

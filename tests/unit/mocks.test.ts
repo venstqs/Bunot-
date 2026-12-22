@@ -4,7 +4,7 @@ import { createMockClient, mockPlayerId, mockRoom } from "@/lib/mocks";
 import { mockAssignments, mockBlockedPairs, mockPlayers } from "@/lib/mocks/data";
 
 const code = mockRoom.code;
-const organizer = mockPlayerId("Tita Baby");
+const organizer = mockPlayerId("Aunt Baby");
 
 describe("mock family", () => {
   it("is 12 players in one gift cycle that respects the blocked pairs", () => {
@@ -84,7 +84,7 @@ describe("mock behavior", () => {
 
   it("locks a player after five wrong PINs until the organizer resets it", async () => {
     const client = createMockClient({ status: "joining", as: organizer });
-    const playerId = mockPlayerId("Lolo Ben");
+    const playerId = mockPlayerId("Grandpa Ben");
     for (const attemptsLeft of [4, 3, 2, 1, 0]) {
       await expect(client.login(code, { playerId, pin: "0000" })).rejects.toMatchObject({
         detail: { attemptsLeft },
@@ -142,10 +142,10 @@ describe("mock behavior", () => {
     expect([cards, players.size, state.phase]).toEqual([36, 12, "finished"]);
 
     const board = await client.getLeaderboard(code);
-    // Tita Luz was right from day 1: 10 + 4 earlier days x 2.
-    expect(board.entries.find((e) => e.player.displayName === "Tita Luz")?.detective).toBe(18);
-    expect(board.awards?.bestDetective.map((p) => p.displayName)).toEqual(["Tita Luz"]);
-    // Everyone but Ate Joy, who missed day 2, and the organizer, whose day 5 was still open.
+    // Aunt Luz was right from day 1: 10 + 4 earlier days x 2.
+    expect(board.entries.find((e) => e.player.displayName === "Aunt Luz")?.detective).toBe(18);
+    expect(board.awards?.bestDetective.map((p) => p.displayName)).toEqual(["Aunt Luz"]);
+    // Everyone but Joy, who missed day 2, and the organizer, whose day 5 was still open.
     expect(board.awards?.consistentSanta).toHaveLength(10);
   });
 });
@@ -155,7 +155,7 @@ describe("special cases listed in docs/CONTRACT.md", () => {
     const hula = await createMockClient({ status: "hula" }).getHula();
     expect(hula.hintsReceived[0]).toEqual({ day: 1, hidden: true });
 
-    const joy = createMockClient({ status: "drawn", as: mockPlayerId("Ate Joy") });
+    const joy = createMockClient({ status: "drawn", as: mockPlayerId("Joy") });
     expect((await joy.revealMonito()).wishlist).toEqual([]);
 
     const noGuess = createMockClient({ status: "reveal", revealAt: { index: 1, step: "guess" } });

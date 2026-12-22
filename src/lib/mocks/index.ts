@@ -31,7 +31,7 @@ export { MOCK_PIN, mockPlayerId, mockRoom } from "./data";
 
 export type MockOptions = {
   status?: RoomStatus;
-  /** Player id to be logged in as (see mockPlayerId), or null for a visitor. Default: Kuya Mark. */
+  /** Player id to be logged in as (see mockPlayerId), or null for a visitor. Default: Mark. */
   as?: string | null;
   /** Hula day, 1 to 5. Default 3. */
   day?: number;
