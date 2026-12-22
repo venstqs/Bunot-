@@ -1,0 +1,29 @@
+import { defineConfig, devices } from "@playwright/test";
+
+const port = Number(process.env.PORT ?? 3100);
+
+/** Browser walkthroughs owned by Antigravity live in tests/e2e/*.spec.ts. */
+export default defineConfig({
+  testDir: "tests/e2e",
+  testMatch: "**/*.spec.ts",
+  fullyParallel: true,
+  forbidOnly: !!process.env.CI,
+  retries: process.env.CI ? 1 : 0,
+  reporter: process.env.CI ? "github" : "list",
+  use: {
+    baseURL: process.env.BASE_URL ?? `http://localhost:${port}`,
+    trace: "retain-on-failure",
+  },
+  projects: [
+    { name: "phone", use: { ...devices["Pixel 7"] } },
+    { name: "tv", use: { viewport: { width: 1280, height: 720 } } },
+  ],
+  webServer: process.env.BASE_URL
+    ? undefined
+    : {
+        command: `pnpm dev --port ${port}`,
+        url: `http://localhost:${port}/api/health`,
+        reuseExistingServer: !process.env.CI,
+        timeout: 120_000,
+      },
+});

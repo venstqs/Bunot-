@@ -12,3 +12,7 @@ test-results/
 playwright-report/
 .DS_Store
 ~$*
+
+# Playwright
+/blob-report/
+/playwright/.cache/
