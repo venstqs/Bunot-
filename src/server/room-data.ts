@@ -8,7 +8,8 @@ export type RoomRow = {
   id: string;
   code: string;
   name: string;
-  budget_php: number;
+  budget_php: number | null;
+  wishlists: boolean;
   exchange_date: string;
   hula_days: number;
   hula_day: number;
@@ -24,6 +25,7 @@ export type PlayerRow = {
   is_organizer: boolean;
   is_kid: boolean;
   managed_by: string | null;
+  household: number | null;
   failed_pin_count: number;
   locked_until: Date | null;
 };
@@ -34,7 +36,7 @@ export type PlayerRow = {
  */
 async function load(q: Sql, where: "id" | "code", value: string, lock = false) {
   const { rows } = await q.query<RoomRow>(
-    `select id, code, name, budget_php, exchange_date::text as exchange_date, hula_days, hula_day,
+    `select id, code, name, budget_php, wishlists, exchange_date::text as exchange_date, hula_days, hula_day,
             status, timezone, group_key
      from rooms where ${where} = $1${lock ? " for update" : ""}`,
     [value],
@@ -82,6 +84,7 @@ export const toRoom = (r: RoomRow, players: PlayerRow[]): RoomSummary => ({
   code: r.code,
   name: r.name,
   budgetPhp: r.budget_php,
+  wishlists: r.wishlists,
   exchangeDate: r.exchange_date,
   hulaDays: r.hula_days,
   timezone: r.timezone,

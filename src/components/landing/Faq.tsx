@@ -16,8 +16,12 @@ const QUESTIONS = [
     a: "No. The organizer runs the room but only sees the person they drew, like everyone else.",
   },
   {
-    q: "Some of us shouldn't draw each other.",
-    a: "Mark them as a blocked pair when you set up the room, for couples, or siblings who always end up together. Last year's pairs are kept apart too.",
+    q: "Can we keep people in the same house from drawing each other?",
+    a: "Yes. Put them in the same household and they never will. You can also keep any two people apart, like a couple living in different places. Last year's pairs can be kept apart too.",
+  },
+  {
+    q: "Do we need a budget, wishlists and all that?",
+    a: "No. The budget, wishlists, and hints and guesses are all optional. Turn them off and it's simply draw, give and reveal.",
   },
   {
     q: "How many people can play?",

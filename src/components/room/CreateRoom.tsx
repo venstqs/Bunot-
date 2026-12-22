@@ -6,27 +6,25 @@ import { PageShell } from "@/components/layout/PageShell";
 import { Button, Chip, ErrorNote, ProgressBar, TextField } from "@/components/ui";
 import { api } from "@/lib/api-client";
 import { LIMITS } from "@/lib/contract";
-import { DetailsFields, detailsReady, type Details } from "./DetailsFields";
+import { DetailsFields, detailsReady, fromDetails, newDetails } from "./DetailsFields";
+import { Households, type HouseholdMap } from "./Households";
 import { AddNames, PairPicker } from "./PeopleFields";
 import { PinSetup } from "./PinSetup";
 import { errorText } from "./useRoom";
 
+const ORGANIZER = "\0me";
 type Person = { name: string; isKid: boolean };
 const STEPS = ["The exchange", "The family", "Keep apart", "Your PIN"] as const;
 
 export function CreateRoom({ defaultDate, familyKey }: { defaultDate: string; familyKey?: string | undefined }) {
   const router = useRouter();
   const [step, setStep] = useState(0);
-  const [details, setDetails] = useState<Details>({
-    name: "",
-    budget: "500",
-    exchangeDate: defaultDate,
-    hulaDays: 5,
-    timezone: "Asia/Manila",
-  });
+  const [details, setDetails] = useState(() => newDetails(defaultDate));
   const [me, setMe] = useState("");
   const [people, setPeople] = useState<Person[]>([]);
   const [pairs, setPairs] = useState<[string, string][]>([]);
+  /** By name; the organizer is ORGANIZER, since their own name can still change. */
+  const [homes, setHomes] = useState<HouseholdMap>({});
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -45,19 +43,18 @@ export function CreateRoom({ defaultDate, familyKey }: { defaultDate: string; fa
   const isDuplicate = people.some((p) => p.name.toLowerCase() === myName.toLowerCase());
   const missing = LIMITS.minPlayers - names.length;
 
+  const options = [{ id: ORGANIZER, name: myName }, ...people.map((p) => ({ id: p.name, name: p.name }))];
+  const nameOf = (id: string) => (id === ORGANIZER ? myName : id);
+
   async function create(pin: string) {
     setBusy(true);
     setError(null);
     try {
       const { room } = await api.createRoom({
-        name: details.name,
-        budgetPhp: Number(details.budget),
-        exchangeDate: details.exchangeDate,
-        hulaDays: details.hulaDays,
-        timezone: details.timezone,
-        organizer: { displayName: myName, pin },
-        players: people.map((p) => ({ displayName: p.name, isKid: p.isKid })),
-        blockedPairs: pairs,
+        ...fromDetails(details),
+        organizer: { displayName: myName, pin, household: homes[ORGANIZER] ?? null },
+        players: people.map((p) => ({ displayName: p.name, isKid: p.isKid, household: homes[p.name] ?? null })),
+        blockedPairs: pairs.map(([a, b]) => [nameOf(a), nameOf(b)]),
         ...(familyKey ? { familyKey } : {}),
       });
       await api.updateRoom(room.code, { status: "joining" });
@@ -122,6 +119,7 @@ export function CreateRoom({ defaultDate, familyKey }: { defaultDate: string; fa
                     onClick={() => {
                       setPeople(people.filter((p) => p !== person));
                       setPairs(pairs.filter((pair) => !pair.includes(person.name)));
+                      setHomes(Object.fromEntries(Object.entries(homes).filter(([id]) => id !== person.name)));
                     }}
                   >
                     ×
@@ -143,9 +141,18 @@ export function CreateRoom({ defaultDate, familyKey }: { defaultDate: string; fa
         {step === 2 ? (
           <div>
             <p className="mb-6 leading-relaxed text-muted">
-              Couples, or anyone who already swaps gifts. They won&apos;t draw each other. Skip this if anyone can draw anyone.
+              Skip this if anyone can draw anyone.
             </p>
-            <PairPicker people={names.map((name) => ({ id: name, name }))} pairs={pairs} onChange={setPairs} />
+            <h2 className="text-2xl font-bold">Households</h2>
+            <p className="mt-1 mb-4 leading-relaxed text-muted">
+              People who live together won&apos;t draw each other.
+            </p>
+            <Households people={options} value={homes} onChange={setHomes} />
+            <h2 className="mt-10 text-2xl font-bold">Other pairs</h2>
+            <p className="mt-1 mb-4 leading-relaxed text-muted">
+              Anyone else who shouldn&apos;t draw each other, like a couple living apart.
+            </p>
+            <PairPicker people={options} pairs={pairs} onChange={setPairs} />
           </div>
         ) : null}
 
@@ -160,7 +167,7 @@ export function CreateRoom({ defaultDate, familyKey }: { defaultDate: string; fa
         ) : null}
         {step < 3 ? (
           <Button size="lg" className="flex-1" disabled={!canGoOn} onClick={() => setStep(step + 1)}>
-            {step === 2 && pairs.length === 0 ? "Skip" : "Next"}
+            {step === 2 && pairs.length === 0 && Object.keys(homes).length === 0 ? "Skip" : "Next"}
           </Button>
         ) : null}
       </div>

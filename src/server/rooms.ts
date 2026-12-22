@@ -60,8 +60,8 @@ export async function createRoom({ req, db, body, setCookie }: Context<"createRo
     let roomId: string | undefined;
     while (!roomId) {
       const { rows } = await q.query<{ id: string }>(
-        `insert into rooms (code, name, budget_php, exchange_date, hula_days, timezone, group_key, delete_after)
-         values ($1, $2, $3, $4::date, $5, $6, $7, $4::date + ${KEEP_DAYS})
+        `insert into rooms (code, name, budget_php, exchange_date, hula_days, timezone, group_key, wishlists, delete_after)
+         values ($1, $2, $3, $4::date, $5, $6, $7, $8, $4::date + ${KEEP_DAYS})
          on conflict (code) do nothing returning id`,
         [
           newCode(),
@@ -71,13 +71,14 @@ export async function createRoom({ req, db, body, setCookie }: Context<"createRo
           body.hulaDays,
           body.timezone,
           body.familyKey ?? crypto.randomUUID(),
+          body.wishlists,
         ],
       );
       roomId = rows[0]?.id;
     }
     await q.query(
-      "insert into players (room_id, display_name, pin_hash, is_organizer) values ($1, $2, $3, true)",
-      [roomId, body.organizer.displayName, pinHash],
+      "insert into players (room_id, display_name, pin_hash, is_organizer, household) values ($1, $2, $3, true, $4)",
+      [roomId, body.organizer.displayName, pinHash, body.organizer.household],
     );
     await addPlayers(q, roomId, body.players);
     const players = await playersOf(q, roomId);
@@ -90,11 +91,18 @@ export async function createRoom({ req, db, body, setCookie }: Context<"createRo
   return meReply(db, { room, player: organizer, actor: organizer }, players);
 }
 
-async function addPlayers(q: Sql, roomId: string, players: { displayName: string; isKid: boolean }[]) {
+type NewPlayer = { displayName: string; isKid: boolean; household?: number | null };
+
+async function addPlayers(q: Sql, roomId: string, players: NewPlayer[]) {
   await q.query(
-    `insert into players (room_id, display_name, is_kid)
-     select $1, name, kid from unnest($2::text[], $3::boolean[]) as t (name, kid)`,
-    [roomId, players.map((p) => p.displayName), players.map((p) => p.isKid)],
+    `insert into players (room_id, display_name, is_kid, household)
+     select $1, name, kid, home from unnest($2::text[], $3::boolean[], $4::smallint[]) as t (name, kid, home)`,
+    [
+      roomId,
+      players.map((p) => p.displayName),
+      players.map((p) => p.isKid),
+      players.map((p) => p.household ?? null),
+    ],
   );
 }
 
@@ -176,6 +184,7 @@ async function settingsReply(q: Sql, room: RoomRow) {
     players: players.map((p) => ({
       ...toSummary(p),
       managedBy: p.managed_by,
+      household: p.household,
       pinLockedUntil:
         p.locked_until && p.locked_until.getTime() > Date.now() ? p.locked_until.toISOString() : null,
       hasWishlist: wished.has(p.id),
@@ -201,15 +210,16 @@ export async function updateRoom({ req, db, code, body }: Context<"updateRoom">)
     if (body.exchangeDate || body.timezone) checkExchangeDate(exchangeDate, timezone);
     await q.query(
       `update rooms set name = $2, budget_php = $3, exchange_date = $4::date, hula_days = $5,
-         timezone = $6, status = $7, delete_after = $4::date + ${KEEP_DAYS} where id = $1`,
+         timezone = $6, status = $7, wishlists = $8, delete_after = $4::date + ${KEEP_DAYS} where id = $1`,
       [
         room.id,
         body.name ?? room.name,
-        body.budgetPhp ?? room.budget_php,
+        body.budgetPhp === undefined ? room.budget_php : body.budgetPhp,
         exchangeDate,
         body.hulaDays ?? room.hula_days,
         timezone,
         body.status ?? room.status,
+        body.wishlists ?? room.wishlists,
       ],
     );
 
@@ -231,8 +241,14 @@ export async function updateRoom({ req, db, code, body }: Context<"updateRoom">)
       const managedBy = isKid ? (change.managedBy === undefined ? old.managed_by : change.managedBy) : null;
       if (isKid && old.is_organizer) fail("bad_request", "The organizer cannot be a kid.");
       await q.query(
-        "update players set display_name = $2, is_kid = $3, managed_by = $4 where id = $1",
-        [old.id, change.displayName ?? old.display_name, isKid, managedBy],
+        "update players set display_name = $2, is_kid = $3, managed_by = $4, household = $5 where id = $1",
+        [
+          old.id,
+          change.displayName ?? old.display_name,
+          isKid,
+          managedBy,
+          change.household === undefined ? old.household : change.household,
+        ],
       );
     }
     if (body.addPlayers) await addPlayers(q, room.id, body.addPlayers);
@@ -295,21 +311,36 @@ export async function lockRoom({ req, db, code }: Context<"lockRoom">) {
     const blocked = new Set(
       (await blockedPairsOf(q, room.id)).map((p) => pairKey(p.playerA, p.playerB)),
     );
-    const allowed = (g: string, r: string) => !blocked.has(pairKey(g, r));
+    const homeOf = new Map(players.map((p) => [p.id, p.household]));
+    const sameHome = (a: string, b: string) => {
+      const home = homeOf.get(a);
+      return home != null && home === homeOf.get(b);
+    };
+    const allowed = (g: string, r: string) => !blocked.has(pairKey(g, r)) && !sameHome(g, r);
     const isNew = (g: string, r: string) => !lastYear.has(`${keys.get(g)} ${keys.get(r)}`);
 
     const ids = players.map((p) => p.id);
     let result = draw(ids, (g, r) => allowed(g, r) && isNew(g, r));
     // The organizer cannot edit last year, so repeats are allowed when nothing else works.
-    // Their own blocked pairs always hold.
+    // Their own households and blocked pairs always hold.
     if (!result.ok && lastYear.size > 0) result = draw(ids, allowed);
     if (!result.ok) {
+      // In a circle, a group can only stay apart when it is at most half of everyone.
+      for (const home of new Set(homeOf.values())) {
+        const size = players.filter((p) => p.household === home).length;
+        if (home !== null && size > players.length / 2) {
+          fail(
+            "draw_impossible",
+            `Household ${home} is ${size} of ${players.length} people, so some of them would have to draw each other. Take someone out of it, or add more people.`,
+          );
+        }
+      }
       const names = players.filter((p) => !result.ok && result.stuck.includes(p.id));
       fail(
         "draw_impossible",
         names.length > 0
-          ? `Too many pairs are blocked for ${names.map((p) => p.display_name).join(", ")}. Remove one and try again.`
-          : "These blocked pairs leave no way to draw everyone in one circle. Remove one and try again.",
+          ? `There is no one left for ${names.map((p) => p.display_name).join(", ")} to draw. Loosen the households or pairs to keep apart, then try again.`
+          : "These households and pairs leave no way to draw everyone. Loosen one and try again.",
         names.length > 0 ? { playerIds: names.map((p) => p.id) } : {},
       );
     }

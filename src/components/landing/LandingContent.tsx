@@ -205,7 +205,7 @@ export function LandingContent() {
               Ready when your family is.
             </h2>
             <p className="mx-auto mt-4 max-w-[28rem] text-lg leading-relaxed text-muted">
-              A room name, a budget, the exchange date and everyone&apos;s names. That&apos;s all you need.
+              A room name, the exchange date and everyone&apos;s names. That&apos;s all you need.
             </p>
             <div className="mt-8 flex justify-center">{create}</div>
           </section>

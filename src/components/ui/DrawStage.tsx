@@ -44,15 +44,15 @@ export function useDrawShow(initial: DrawPhase) {
 
 /** Where each slip rests in the bowl, and how far it flies while mixing. */
 const SLIPS = [
-  { x: 92, y: 206, r: -14, dx: 70, dy: -120, turn: 300, ms: 620 },
-  { x: 150, y: 214, r: 8, dx: -60, dy: -150, turn: -340, ms: 700 },
-  { x: 204, y: 204, r: 18, dx: -80, dy: -105, turn: 260, ms: 560 },
-  { x: 76, y: 180, r: 22, dx: 95, dy: -85, turn: -280, ms: 660 },
-  { x: 128, y: 184, r: -24, dx: 40, dy: -135, turn: 360, ms: 740 },
-  { x: 180, y: 182, r: -6, dx: -45, dy: -120, turn: -300, ms: 600 },
-  { x: 222, y: 176, r: 30, dx: -100, dy: -75, turn: 320, ms: 680 },
-  { x: 104, y: 158, r: 6, dx: 60, dy: -90, turn: -260, ms: 580 },
-  { x: 160, y: 156, r: -16, dx: -30, dy: -110, turn: 300, ms: 640 },
+  { x: 84, y: 206, r: -14, dx: 70, dy: -120, turn: 300, ms: 620 },
+  { x: 132, y: 214, r: 8, dx: -60, dy: -150, turn: -340, ms: 700 },
+  { x: 176, y: 204, r: 18, dx: -80, dy: -105, turn: 260, ms: 560 },
+  { x: 70, y: 180, r: 22, dx: 95, dy: -85, turn: -280, ms: 660 },
+  { x: 122, y: 184, r: -24, dx: 40, dy: -135, turn: 360, ms: 740 },
+  { x: 166, y: 182, r: -6, dx: -45, dy: -120, turn: -300, ms: 600 },
+  { x: 194, y: 172, r: 30, dx: -100, dy: -75, turn: 320, ms: 680 },
+  { x: 92, y: 158, r: 6, dx: 60, dy: -90, turn: -260, ms: 580 },
+  { x: 146, y: 156, r: -16, dx: -30, dy: -110, turn: 300, ms: 640 },
 ];
 
 const CONFETTI_COLORS = ["#d42f3f", "#f2c14e", "#fbf7ef", "#5cc489"];

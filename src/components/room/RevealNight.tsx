@@ -10,10 +10,11 @@ import { Awards, ScoreList, useLeaderboard } from "./Scores";
 import { errorText } from "./useRoom";
 
 /** What the organizer's button does next, in plain words. */
-export function nextLabel(card: RevealCard, total: number) {
+export function nextLabel(card: RevealCard, total: number, hasScores: boolean) {
   if (card.step === "guess") return "Show the real Santa";
   if (card.step === "santa") return "Show the letter";
-  return card.index + 1 === total ? "Finish and show the scores" : "Next person";
+  if (card.index + 1 < total) return "Next person";
+  return hasScores ? "Finish and show the scores" : "Finish the night";
 }
 
 export function useReveal(code: string, version: number) {
@@ -60,6 +61,7 @@ export function RevealTonight({ me, version, onChange }: { me: Me; version: numb
   if (!state) return error ? <ErrorNote>{error.message}</ErrorNote> : <p className="text-muted">Loading…</p>;
   if (state.phase !== "in_progress") return null;
   const { card, total } = state;
+  const hasWeek = me.room.hulaDays > 0;
   return (
     <div>
       <p className="text-muted">
@@ -69,10 +71,12 @@ export function RevealTonight({ me, version, onChange }: { me: Me; version: numb
         {card.player.displayName}
       </h1>
       <dl className="mt-6 space-y-5">
-        <div>
-          <dt className="text-muted">Guessed</dt>
-          <dd className="text-2xl font-bold break-words">{card.finalGuess?.displayName ?? "No one"}</dd>
-        </div>
+        {hasWeek ? (
+          <div>
+            <dt className="text-muted">Guessed</dt>
+            <dd className="text-2xl font-bold break-words">{card.finalGuess?.displayName ?? "No one"}</dd>
+          </div>
+        ) : null}
         {card.step !== "guess" ? (
           <div>
             <dt className="text-muted">{card.guessedRight ? "And got it right" : "The real Santa"}</dt>
@@ -96,7 +100,7 @@ export function RevealTonight({ me, version, onChange }: { me: Me; version: numb
             className="min-h-[72px] text-lg"
             onClick={() => void next().then(onChange)}
           >
-            {nextLabel(card, total)}
+            {nextLabel(card, total, hasWeek)}
           </Button>
         </div>
       ) : (
@@ -126,6 +130,8 @@ export function AfterTheNight({ me, version }: { me: Me; version: number }) {
   const [familyKey, setFamilyKey] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const board = useLeaderboard(me.room.code, version);
+  // No hints or guesses means nothing to score.
+  const hasScores = me.room.hulaDays > 0;
   const { id, isOrganizer } = me.player;
   const { code } = me.room;
 
@@ -148,13 +154,13 @@ export function AfterTheNight({ me, version }: { me: Me; version: number }) {
           <Letter to={me.player.displayName} from={mine.santa.displayName} text={mine.liham} />
         </section>
       ) : null}
-      {board?.awards ? (
+      {hasScores && board?.awards ? (
         <section>
           <h2 className="mb-4 text-2xl font-bold">Awards</h2>
           <Awards awards={board.awards} />
         </section>
       ) : null}
-      {board ? (
+      {hasScores && board ? (
         <section>
           <h2 className="mb-2 text-2xl font-bold">Scores</h2>
           <ScoreList board={board} />

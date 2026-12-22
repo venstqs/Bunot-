@@ -34,6 +34,12 @@ export function formatLocalDate(localDate: string): string {
   return `${month} ${day}, ${year}`;
 }
 
+/** "₱500 budget, gifts on Dec 24, 2026", without the budget when there is none. */
+export function roomLine(room: { budgetPhp: number | null; exchangeDate: string }): string {
+  const date = formatLocalDate(room.exchangeDate);
+  return room.budgetPhp === null ? `Gifts on ${date}` : `${formatPhp(room.budgetPhp)} budget, gifts on ${date}`;
+}
+
 /** Moves a calendar date by whole days. UTC is only a ruler here, so nothing can shift. */
 export function addDays(localDate: string, days: number): string {
   return new Date(Date.parse(`${localDate}T00:00:00Z`) + days * 86_400_000).toISOString().slice(0, 10);

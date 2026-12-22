@@ -19,14 +19,14 @@ export function daysBetween(from: string, to: string): number {
 
 /**
  * The open Hula day, or 0 before the week starts. The week is the `hulaDays` days before the
- * exchange; its last day stays open until the organizer starts Reveal Night.
+ * exchange; 0 of them means there is no week. Its last day stays open until the organizer starts Reveal Night.
  */
 export function hulaDayOn(today: string, exchangeDate: string, hulaDays: number): number {
   const day = hulaDays - daysBetween(today, exchangeDate) + 1;
   return Math.min(Math.max(day, 0), hulaDays);
 }
 
-/** A room drawn late gets a shorter week that starts today, never one with missed days. */
+/** A room drawn late gets a shorter week that starts today, never one with missed days. 0 stays 0. */
 export function fitHulaDays(today: string, exchangeDate: string, hulaDays: number): number {
   return Math.min(hulaDays, Math.max(1, daysBetween(today, exchangeDate)));
 }

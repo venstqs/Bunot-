@@ -7,7 +7,7 @@ import { Button, buttonClasses, Chip, ErrorNote, ProgressBar } from "@/component
 import { api } from "@/lib/api-client";
 import type { Me } from "@/lib/contract";
 import { cn } from "../lib/cn";
-import { addDays, formatLocalDate, formatPhp } from "../lib/format";
+import { addDays, formatLocalDate, roomLine } from "../lib/format";
 import { CopyButton } from "./CopyButton";
 import { JoinScreen } from "./JoinScreen";
 import { MyPerson } from "./MyPerson";
@@ -139,7 +139,7 @@ function BeforeTheDraw({ me, reload }: { me: Me; reload: () => void }) {
       <header>
         <h1 className="font-condensed text-6xl leading-[0.9] font-extrabold">You&apos;re in.</h1>
         <p className="mt-3 leading-relaxed text-muted">
-          {formatPhp(room.budgetPhp)} budget, gifts on {formatLocalDate(room.exchangeDate)}.{" "}
+          {roomLine(room)}.{" "}
           {player.isOrganizer
             ? "Draw names once everyone has joined."
             : "You'll draw a name once the organizer locks the room."}
@@ -154,7 +154,7 @@ function BeforeTheDraw({ me, reload }: { me: Me; reload: () => void }) {
           fullWidth
         />
       ) : null}
-      <WishlistEditor wishes={me.wishlist} onSaved={reload} />
+      {room.wishlists ? <WishlistEditor wishes={me.wishlist} onSaved={reload} /> : null}
       <section>
         <ProgressBar label="Joined so far" value={joined} max={room.players.length} />
         <ul className="mt-4 flex flex-wrap gap-2">
@@ -210,11 +210,12 @@ function TheWeek({ me, version, reload }: { me: Me; version: number; reload: () 
   const tabs = [
     ...(inWeek ? [["today", "Today"] as const] : []),
     ["person", "My person"] as const,
-    ["list", "My wishes"] as const,
+    ...(room.wishlists ? [["list", "My wishes"] as const] : []),
   ];
   return (
     <div>
-      <div role="tablist" aria-label="Room sections" className="mb-8 flex gap-1 rounded-full bg-inset p-1">
+      {/* With only one section there is nothing to switch between. */}
+      <div hidden={tabs.length === 1} role="tablist" aria-label="Room sections" className={cn("mb-8 gap-1 rounded-full bg-inset p-1", tabs.length === 1 ? "hidden" : "flex")}>
         {tabs.map(([key, label]) => (
           <button
             key={key}
@@ -236,7 +237,7 @@ function TheWeek({ me, version, reload }: { me: Me; version: number; reload: () 
       <div role="tabpanel" id="tab-panel" aria-labelledby={`tab-${tab}`}>
         {!inWeek && tab === "person" ? (
           <p className="mb-8 rounded-panel bg-card p-5 leading-relaxed text-muted">
-            Guessing Week opens on{" "}
+            {room.hulaDays > 0 ? "Guessing Week opens on" : "Gifts and Reveal Night are on"}{" "}
             <strong className="text-warm">{formatLocalDate(addDays(room.exchangeDate, -room.hulaDays))}</strong>.
             Until then, find a gift and write your letter.
           </p>

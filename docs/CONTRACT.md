@@ -1,4 +1,4 @@
-# Bunot! contract v1.1.0
+# Bunot! contract v2.0.0
 
 The source of truth is `src/lib/contract.ts`; this page explains it. Only Claude Code edits either one. To ask for a change, add it under "Contract requests" in `HANDOFF.md`.
 
@@ -55,6 +55,8 @@ const state = await client.getReveal(mockRoom.code);
 - **Login:** the first login for a name sets the PIN; later ones check it. `hasJoined` tells you which one to show. After an organizer reset, `hasJoined` is false again.
 - **Kids:** set `managedBy` on a kid and that grown-up plays for them. Nobody can log in as such a kid; the grown-up logs in as themselves and calls `switchPlayer`. `Me.canPlayAs` lists who they may switch to. A kid with `managedBy: null` has their own PIN.
 - **PIN reset:** signs that player out everywhere. The organizer cannot reset their own.
+- **Optional rules:** `budgetPhp: null` means no budget. `wishlists: false` turns wishlists off: `putWishlist` answers `forbidden` and a Santa gets an empty list. `hulaDays: 0` skips hints, guesses and scores: the room goes from `drawn` straight to `reveal`, and `finalGuess` is always null. New rooms default to no budget, wishlists on, 5 days.
+- **Households:** players with the same `household` number (1 to 40, null for none) never draw each other. Only `RoomSettings` shows it, so only the organizer sees it. A household of more than half the room answers `draw_impossible` and names the household.
 - **Next year:** `RoomSettings.familyKey` goes into `CreateRoomRequest.familyKey` to keep last year's pairs apart. Names must match. If that leaves no valid draw, repeats are allowed; blocked pairs never are.
 - **Hula dates:** the week is the `hulaDays` days before the exchange, in the room's timezone. The last day stays open until Reveal Night starts. A late draw shortens `hulaDays`, so the week starts that day.
 - **Hula day changes:** every read of a room brings its day up to date, so the daily job is a backup.

@@ -12,12 +12,12 @@ import { useLive } from "./useRoom";
 /** Reveal Night, sized for a TV across the room. Everything scales with the screen. */
 export function TvScreen({ code }: { code: string }) {
   const { state, error, busy, load, next } = useReveal(code, 0);
-  const [room, setRoom] = useState<{ name: string; isOrganizer: boolean } | null>(null);
+  const [room, setRoom] = useState<{ name: string; isOrganizer: boolean; hasWeek: boolean } | null>(null);
   useLive(code, load, 2_500);
 
   useEffect(() => {
     api.getMe().then(
-      (me) => setRoom({ name: me.room.name, isOrganizer: me.player.isOrganizer }),
+      (me) => setRoom({ name: me.room.name, isOrganizer: me.player.isOrganizer, hasWeek: me.room.hulaDays > 0 }),
       () => {}, // Not logged in: the reveal reply says so on screen.
     );
   }, []);
@@ -33,6 +33,7 @@ export function TvScreen({ code }: { code: string }) {
     return () => window.removeEventListener("keydown", onKey);
   });
 
+  const hasWeek = room?.hasWeek ?? true;
   let content: ReactNode;
   if (error && !state) {
     content = (
@@ -59,9 +60,9 @@ export function TvScreen({ code }: { code: string }) {
       </Center>
     );
   } else if (state.phase === "finished") {
-    content = <Finale code={code} name={room?.name ?? ""} />;
+    content = <Finale code={code} name={room?.name ?? ""} hasScores={hasWeek} />;
   } else {
-    content = <Card card={state.card} total={state.total} />;
+    content = <Card card={state.card} total={state.total} hasWeek={hasWeek} />;
   }
 
   return (
@@ -75,7 +76,7 @@ export function TvScreen({ code }: { code: string }) {
             onClick={() => void next()}
             className={buttonClasses({ variant: "secondary" })}
           >
-            {nextLabel(card, state.total)}
+            {nextLabel(card, state.total, hasWeek)}
           </button>
         ) : (
           <Link href={`/r/${code}`} className="p-3 underline underline-offset-4">
@@ -91,7 +92,7 @@ const Center = ({ children }: { children: ReactNode }) => (
   <div className="flex min-h-full flex-col items-center justify-center text-center">{children}</div>
 );
 
-function Card({ card, total }: { card: RevealCard; total: number }) {
+function Card({ card, total, hasWeek }: { card: RevealCard; total: number; hasWeek: boolean }) {
   const showSanta = card.step !== "guess";
   const label = "text-[clamp(1.1rem,2.2vw,2.5rem)] text-muted";
   const isLetter = card.step === "liham";
@@ -109,7 +110,13 @@ function Card({ card, total }: { card: RevealCard; total: number }) {
           >
             {card.player.displayName}
           </h1>
-          <p className={`${label} mt-[3vh]`}>{card.finalGuess ? "thinks their Santa is" : "never made a guess"}</p>
+          {hasWeek ? (
+            <p className={`${label} mt-[3vh]`}>
+              {card.finalGuess ? "thinks their Santa is" : "never made a guess"}
+            </p>
+          ) : !showSanta ? (
+            <p className={`${label} mt-[3vh]`}>Your Secret Santa is…</p>
+          ) : null}
           {card.finalGuess ? (
             <p
               className={`font-condensed text-[clamp(2rem,5.5vw,6.5rem)] leading-none font-extrabold break-words ${
@@ -121,7 +128,7 @@ function Card({ card, total }: { card: RevealCard; total: number }) {
           ) : null}
           {showSanta ? (
             <div key={`santa ${card.index}`} className="mt-[3vh] motion-safe:animate-[bunot-fade-up_0.5s_ease-out]">
-              <p className={label}>{card.guessedRight ? "And that's right. It was" : "It was really"}</p>
+              <p className={label}>{!hasWeek ? "It was" : card.guessedRight ? "And that's right. It was" : "It was really"}</p>
               <p
                 className={`font-condensed leading-[0.88] font-extrabold break-words text-gold ${
                   isLetter ? "text-[clamp(3rem,7.5vw,9rem)]" : "text-[clamp(4rem,12vw,14rem)]"
@@ -161,13 +168,18 @@ function Card({ card, total }: { card: RevealCard; total: number }) {
   );
 }
 
-function Finale({ code, name }: { code: string; name: string }) {
+function Finale({ code, name, hasScores }: { code: string; name: string; hasScores: boolean }) {
   const board = useLeaderboard(code, "final");
   return (
     <div className="min-h-full">
       <p className="text-[clamp(1rem,1.6vw,1.75rem)] text-muted">{name}</p>
       <h1 className="font-condensed text-[clamp(3rem,7vw,8rem)] leading-[0.9] font-extrabold">That&apos;s everyone.</h1>
-      {board?.awards ? (
+      {!hasScores ? (
+        <p className="mt-[4vh] text-[clamp(1.25rem,2.6vw,3rem)] text-muted">
+          Merry Christmas. Your letter is waiting on your phone.
+        </p>
+      ) : null}
+      {hasScores && board?.awards ? (
         <div className="mt-[4vh] grid gap-[4vw] md:grid-cols-[1.2fr_1fr]">
           <Awards awards={board.awards} large />
           <div className="text-xl">

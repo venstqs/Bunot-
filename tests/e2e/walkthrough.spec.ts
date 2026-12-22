@@ -43,6 +43,9 @@ test("a family creates a room, draws, plays and reveals", async ({ browser, page
   // Two days away, so the draw opens Guessing Week the same day.
   const soon = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Manila" }).format(Date.now() + 2 * 86_400_000);
   await host.getByLabel("Exchange date").fill(soon);
+  await expect(host.getByLabel("Budget per gift, in pesos")).toHaveCount(0);
+  await host.getByText("Budget", { exact: true }).click();
+  await expect(host.getByLabel("Budget per gift, in pesos")).toHaveValue("500");
   await noSideScroll(host);
   await shot(host, "01-create");
   await host.getByRole("button", { name: "Next" }).click();
@@ -55,8 +58,14 @@ test("a family creates a room, draws, plays and reveals", async ({ browser, page
   await noSideScroll(host);
   await shot(host, "02-people");
   await host.getByRole("button", { name: "Next" }).click();
+  await host.getByRole("button", { name: "Add a household" }).click();
+  const home = host.getByRole("group", { name: "Household 1" });
+  await home.getByRole("button", { name: "Uncle Boy" }).click();
+  await home.getByRole("button", { name: "Junior" }).click();
+  await expect(home.getByText("2 living here")).toBeVisible();
+  await noSideScroll(host);
   await shot(host, "03-pairs");
-  await host.getByRole("button", { name: "Skip" }).click();
+  await host.getByRole("button", { name: "Next" }).click();
   await setPin(host, "1111");
 
   await expect(host).toHaveURL(/\/r\/[A-Z]{5}\/organize$/, { timeout: 30_000 }); // The local database may be starting.
@@ -67,6 +76,7 @@ test("a family creates a room, draws, plays and reveals", async ({ browser, page
   await shot(host, "04-edit-person");
   await host.getByRole("button", { name: "Save", exact: true }).click();
   await expect(host.getByText("Kid, Uncle Boy plays for them")).toBeVisible();
+  await expect(host.getByText("Household 1").first()).toBeVisible();
   await noSideScroll(host);
   await shot(host, "05-organize");
 
@@ -202,6 +212,93 @@ test("a family creates a room, draws, plays and reveals", async ({ browser, page
   await noSideScroll(maria);
   await shot(maria, "19-after");
   await expect(host.getByRole("button", { name: "Copy next year's link" })).toBeVisible();
+
+  expect(errors).toEqual([]);
+});
+
+test("a family with no rules just draws, gives and reveals", async ({ browser, page: host }) => {
+  watch(host);
+  await host.goto("/new");
+  await host.getByLabel("Your name, as the family knows you").fill("Ana");
+  await host.getByLabel("Room name").fill("Simple Christmas");
+  await host.getByText("Wishlists", { exact: true }).click();
+  await host.getByText("Hints and guesses", { exact: true }).click();
+  await expect(host.getByLabel("How many days")).toHaveCount(0);
+  await shot(host, "20-no-rules");
+  await host.getByRole("button", { name: "Next" }).click();
+  for (const name of ["Ben", "Carla"]) {
+    await host.getByLabel("Add a name").fill(name);
+    await host.getByRole("button", { name: "Add", exact: true }).click();
+  }
+  await host.getByRole("button", { name: "Next" }).click();
+
+  // Two of three can't be kept apart, and the screen says so before the draw does.
+  await host.getByRole("button", { name: "Add a household" }).click();
+  const home = host.getByRole("group", { name: "Household 1" });
+  await home.getByRole("button", { name: "Ben" }).click();
+  await home.getByRole("button", { name: "Carla" }).click();
+  await expect(home.getByRole("alert")).toBeVisible();
+  await shot(host, "21-household-too-big");
+  await home.getByRole("button", { name: "Ben" }).click();
+  await host.getByRole("button", { name: "Next" }).click();
+  await setPin(host, "1111");
+  await expect(host).toHaveURL(/\/r\/[A-Z]{5}\/organize$/, { timeout: 30_000 });
+  const code = /\/r\/([A-Z]{5})\//.exec(host.url())![1]!;
+
+  const phones = [host];
+  for (const name of ["Ben", "Carla"]) {
+    const page = await newPhone(browser);
+    await page.goto(`/r/${code}`);
+    await expect(page.getByText("budget")).toHaveCount(0);
+    await page.getByRole("button", { name: new RegExp(name) }).click();
+    await setPin(page, "2222");
+    await expect(page.getByRole("heading", { name: "You're in." })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Add a wish" })).toHaveCount(0);
+    phones.push(page);
+  }
+  await shot(phones[1]!, "22-in-no-rules");
+
+  await host.reload();
+  await host.getByRole("button", { name: "Lock the room and draw" }).click();
+  await host.getByRole("button", { name: "Draw names", exact: true }).click();
+  await expect(host.getByRole("button", { name: "Start Reveal Night" })).toBeEnabled();
+  await shot(host, "23-organize-no-rules");
+  await host.goto(`/r/${code}`);
+  for (const page of phones) {
+    await page.reload();
+    await page.getByRole("button", { name: "Draw my slip" }).click();
+    await expect(page.getByRole("button", { name: "Hide it" })).toBeVisible();
+    await expect(page.getByText("would love")).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Go to today's hint" })).toHaveCount(0);
+    await noSideScroll(page);
+  }
+  await host.waitForTimeout(1_800); // The confetti settles.
+  await shot(host, "24-slip-no-rules");
+
+  await host.goto(`/r/${code}/organize`);
+  await host.getByRole("button", { name: "Start Reveal Night" }).click();
+  await host.getByRole("button", { name: "Start the night" }).click();
+  await host.getByRole("link", { name: "Open the remote" }).click();
+  const tv = await host.context().newPage();
+  watch(tv);
+  await tv.setViewportSize({ width: 1280, height: 720 });
+  await tv.goto(`/r/${code}/tv`);
+  await expect(tv.getByText("Your Secret Santa is")).toBeVisible();
+  await expect(tv.getByText("guess")).toHaveCount(0);
+  await shot(tv, "25-tv-no-rules");
+  await host.bringToFront();
+  for (let person = 1; person <= 3; person++) {
+    await expect(host.getByText(`Reveal Night, ${person} of 3`)).toBeVisible();
+    await host.getByRole("button", { name: "Show the real Santa" }).click();
+    await host.getByRole("button", { name: "Show the letter" }).click();
+    await host.getByRole("button", { name: person === 3 ? "Finish the night" : "Next person" }).click();
+  }
+  await expect(tv.getByRole("heading", { name: "That's everyone." })).toBeVisible();
+  await expect(tv.getByText("Best Detective.")).toHaveCount(0);
+  await phones[1]!.reload();
+  await expect(phones[1]!.getByText(/Your Santa was/)).toBeVisible();
+  await expect(phones[1]!.getByRole("heading", { name: "Scores" })).toHaveCount(0);
+  await shot(phones[1]!, "26-after-no-rules");
 
   expect(errors).toEqual([]);
 });

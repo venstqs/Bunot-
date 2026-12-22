@@ -29,7 +29,7 @@ export function score(input: ScoringInput): Map<string, Score> {
     if (finalGuess(guesses, id) === santa) scores.get(id)!.detective = 10 + 2 * (right - 1);
     scores.get(santa)!.ninja = 3 * (guesses.length - right);
     const hintDays = new Set(input.hints.filter((h) => h.giverId === santa).map((h) => h.day));
-    if (hintDays.size >= input.hulaDays) scores.get(santa)!.consistent = 5;
+    if (input.hulaDays > 0 && hintDays.size >= input.hulaDays) scores.get(santa)!.consistent = 5;
   }
   return scores;
 }

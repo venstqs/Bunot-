@@ -84,7 +84,8 @@ export async function nextReveal({ req, db, code, body }: Context<"nextReveal">)
   const { room: seen } = await requireOrganizer(db, req, code);
   const reply = await db.tx(async (q) => {
     const room = await lockRoomRow(q, seen.id);
-    during(room, "hula", "reveal");
+    // Without a Guessing Week, the night follows the draw directly.
+    during(room, room.hula_days > 0 ? "hula" : "drawn", "reveal");
     const at = await stateOf(q, room.id);
     if (body.from?.index !== at?.position || body.from?.step !== at?.step) {
       fail("stale", "The reveal has already moved on.");

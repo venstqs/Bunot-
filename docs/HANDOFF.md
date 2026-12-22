@@ -6,6 +6,21 @@ Newest entry on top. Contract requests stay in their section until Claude Code a
 
 None open.
 
+## 2026-12-22, Claude Code: bowl draw, optional rules, households, contract 2.0.0
+
+All three were asked for by the user, including the edits in Antigravity's folders.
+
+**Shipped**
+- `DrawStage` in `src/components/ui/`: slips tumble in a bowl, one rises out, a pause, it unfolds with confetti. The first look only; after that the slip just unfolds. With reduced motion it opens straight away. The homepage demo uses it too.
+- Budget (off by default), wishlists, and hints and guesses can each be turned off, in `/new` and on the organizer page.
+- Households: people in the same one never draw each other. Separate pairs still work.
+
+**Contract 2.0.0 (breaking):** `RoomSummary.budgetPhp` can be null, `hulaDays` can be 0. New: `wishlists` on the room, `household` on players in `RoomSettings`, `CreateRoomRequest` and `UpdateRoomRequest`. Migration `20261223000002` goes in before the deploy.
+
+**For Antigravity to test**
+- The bowl on an old Android: is it smooth?
+- `tests/e2e/walkthrough.spec.ts` has a second test for a room with every rule off.
+
 ## 2026-12-22, Claude Code: the whole product, contract 1.1.0
 
 The user asked for everything at once ("do it all now, ship via Vercel"), so this covers the backend and screens of Phases 1 to 4 and most of 5 and 6. Editing Antigravity's folders is a user-requested exception.

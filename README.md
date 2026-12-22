@@ -25,7 +25,7 @@ No app to install. No email. No password. Just a name and a 4-digit PIN.
 
 ## How it plays
 
-1. 🎄 **Make a room.** Add the names, the budget, the exchange date, and any couples who shouldn't draw each other.
+1. 🎄 **Make a room.** Add the names and the exchange date, and group people who live together so they never draw each other. A budget, wishlists and the guessing game are all optional.
 2. 💬 **Drop the link in the group chat.** Everyone taps their name, sets a PIN and adds up to three wishes.
 3. 🎁 **Draw.** Each person opens a folded slip that only they can see.
 4. 🕵️ **Guessing Week.** Every day you send your person one true hint, and guess who your own Santa is.

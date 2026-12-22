@@ -50,6 +50,43 @@ export function SelectField({ label, hint, className, children, ...props }: Fiel
   );
 }
 
+/** An on/off rule. `children` are its settings, shown only while it is on. */
+export function Toggle(props: {
+  label: string;
+  hint: string;
+  checked: boolean;
+  onChange: (checked: boolean) => void;
+  children?: ReactNode;
+}) {
+  const id = useId();
+  return (
+    <div className="rounded-control bg-card p-4">
+      <label className="flex cursor-pointer items-center gap-4">
+        <span className="min-w-0 flex-1">
+          <span className="block font-semibold">{props.label}</span>
+          <span id={id} className="mt-0.5 block text-sm text-muted">
+            {props.hint}
+          </span>
+        </span>
+        <input
+          type="checkbox"
+          role="switch"
+          aria-label={props.label}
+          aria-describedby={id}
+          checked={props.checked}
+          onChange={(e) => props.onChange(e.target.checked)}
+          className="peer sr-only"
+        />
+        <span
+          aria-hidden="true"
+          className="relative h-8 w-14 shrink-0 rounded-full border border-border-strong bg-inset transition-colors duration-150 peer-checked:border-berry peer-checked:bg-berry peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-gold after:absolute after:top-1 after:left-1 after:h-[22px] after:w-[22px] after:rounded-full after:bg-paper after:transition-transform after:duration-150 peer-checked:after:translate-x-6"
+        />
+      </label>
+      {props.checked && props.children ? <div className="mt-4">{props.children}</div> : null}
+    </div>
+  );
+}
+
 /** Announced to screen readers as soon as it appears. */
 export function ErrorNote({ children }: { children: ReactNode }) {
   if (!children) return null;

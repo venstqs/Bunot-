@@ -61,7 +61,9 @@ export async function switchPlayer({ req, db, body, setCookie }: Context<"switch
 export async function putWishlist({ req, db, body }: Context<"putWishlist">) {
   const { room: seen, player } = await requireSession(db, req);
   return db.tx(async (q) => {
-    during(await lockRoomRow(q, seen.id), "setup", "joining", "drawn", "hula");
+    const room = await lockRoomRow(q, seen.id);
+    during(room, "setup", "joining", "drawn", "hula");
+    if (!room.wishlists) fail("forbidden", "This room does without wishlists.");
     await q.query("delete from wishlist_items where player_id = $1", [player.id]);
     for (const [i, w] of body.wishes.entries()) {
       await q.query(
@@ -87,7 +89,8 @@ export async function revealMonito({ req, db }: Context<"revealMonito">) {
   const monito = rows[0]!;
   return {
     monito: { ...toRef(monito), isKid: monito.is_kid },
-    wishlist: await wishlistOf(db, monito.id),
+    // Switched off after someone already wrote one: keep it out of sight.
+    wishlist: room.wishlists ? await wishlistOf(db, monito.id) : [],
   };
 }
 

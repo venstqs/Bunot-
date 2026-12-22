@@ -74,7 +74,7 @@ export function createMockClient(options: MockOptions = {}): ApiClient {
   const isDrawn = !["setup", "joining"].includes(initial);
   const hulaStarted = ["hula", "reveal", "done"].includes(initial);
   const s = {
-    room: { ...mockRoom, status: initial },
+    room: { ...mockRoom, budgetPhp: mockRoom.budgetPhp as number | null, status: initial },
     me: options.as === undefined ? mockPlayers[5]!.id : options.as,
     /** Who typed the PIN; differs from `me` while a grown-up plays as a kid. */
     actor: options.as === undefined ? mockPlayers[5]!.id : options.as,
@@ -143,16 +143,23 @@ export function createMockClient(options: MockOptions = {}): ApiClient {
     players: s.players.map((p) => ({
       ...summary(p),
       managedBy: p.managedBy,
+      household: p.household,
       pinLockedUntil: p.wrongPins >= LIMITS.pinAttempts ? lockEnd() : null,
       hasWishlist: p.wishes.length > 0,
     })),
   });
-  const newPlayer = (displayName: string, isKid: boolean, isOrganizer = false): Player => ({
+  const newPlayer = (
+    displayName: string,
+    isKid: boolean,
+    isOrganizer = false,
+    household: number | null = null,
+  ): Player => ({
     id: newMockId(),
     displayName,
     isOrganizer,
     isKid,
     managedBy: null,
+    household,
     wishes: [],
     joined: isOrganizer,
     pin: MOCK_PIN,
@@ -208,7 +215,7 @@ export function createMockClient(options: MockOptions = {}): ApiClient {
       const rightDays = guesses.filter((g) => g === santa).length;
       if (finalGuess(id) === santa) score.get(id)!.detective = 10 + 2 * (rightDays - 1);
       score.get(santa)!.ninja = 3 * (guesses.length - rightDays);
-      if (days.every((d) => s.hints.some((h) => h.giverId === santa && h.day === d))) {
+      if (days.length > 0 && days.every((d) => s.hints.some((h) => h.giverId === santa && h.day === d))) {
         score.get(santa)!.consistent = 5;
       }
     }
@@ -234,8 +241,8 @@ export function createMockClient(options: MockOptions = {}): ApiClient {
   } = {
     createRoom: (b) => {
       s.players = [
-        { ...newPlayer(b.organizer.displayName, false, true), pin: b.organizer.pin },
-        ...b.players.map((p) => newPlayer(p.displayName, p.isKid ?? false)),
+        { ...newPlayer(b.organizer.displayName, false, true, b.organizer.household), pin: b.organizer.pin },
+        ...b.players.map((p) => newPlayer(p.displayName, p.isKid ?? false, false, p.household)),
       ];
       const idOf = (name: string) =>
         s.players.find((p) => p.displayName.toLowerCase() === name.toLowerCase())!.id;
@@ -246,7 +253,8 @@ export function createMockClient(options: MockOptions = {}): ApiClient {
       s.room = {
         code: mockRoom.code,
         name: b.name,
-        budgetPhp: b.budgetPhp,
+        budgetPhp: b.budgetPhp ?? null,
+        wishlists: b.wishlists ?? true,
         exchangeDate: b.exchangeDate,
         hulaDays: b.hulaDays ?? 5,
         timezone: b.timezone ?? "Asia/Manila",
@@ -350,6 +358,7 @@ export function createMockClient(options: MockOptions = {}): ApiClient {
     putWishlist: (b) => {
       const p = viewer();
       during("setup", "joining", "drawn", "hula");
+      if (!s.room.wishlists) fail("forbidden", "This room does without wishlists.");
       p.wishes = b.wishes;
       return { wishlist: wishlist(p.id) };
     },
@@ -432,7 +441,8 @@ export function createMockClient(options: MockOptions = {}): ApiClient {
     },
     nextReveal: (b) => {
       organizer();
-      during("hula", "reveal");
+      if (s.room.hulaDays > 0) during("hula", "reveal");
+      else during("drawn", "reveal");
       const at = s.room.status === "reveal" ? s.reveal : null;
       if (b.from?.index !== at?.index || b.from?.step !== at?.step) {
         fail("stale", "The reveal has already moved on.");

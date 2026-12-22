@@ -5,7 +5,7 @@ import { z } from "zod";
  * Any change: bump the version, update mocks and docs/CONTRACT.md in the same commit,
  * and add a HANDOFF entry.
  */
-export const CONTRACT_VERSION = "1.1.0";
+export const CONTRACT_VERSION = "2.0.0";
 export const CONTRACT_VERSION_HEADER = "x-bunot-contract";
 
 export const LIMITS = {
@@ -16,8 +16,10 @@ export const LIMITS = {
   lihamChars: 2000,
   pinAttempts: 5,
   pinLockMinutes: 15,
-  minHulaDays: 1,
+  /** 0 days means the room skips hints and guesses. */
+  minHulaDays: 0,
   maxHulaDays: 14,
+  maxHouseholds: 40,
 } as const;
 
 // ---------- primitives ----------
@@ -29,6 +31,8 @@ export const Pin = z.string().regex(/^\d{4}$/);
 export const DisplayName = z.string().trim().min(1).max(40);
 export const RoomName = z.string().trim().min(1).max(80);
 export const BudgetPhp = z.int().min(1).max(1_000_000);
+/** People with the same number never draw each other. Null: lives with nobody else here. */
+export const Household = z.int().min(1).max(LIMITS.maxHouseholds).nullable();
 export const HulaDays = z.int().min(LIMITS.minHulaDays).max(LIMITS.maxHulaDays);
 export const HulaDay = z.int().min(1).max(LIMITS.maxHulaDays);
 /** Calendar date in the ROOM's timezone, YYYY-MM-DD. */
@@ -56,7 +60,10 @@ export const PlayerSummary = PlayerRef.extend({
 export const RoomSummary = z.strictObject({
   code: RoomCode,
   name: RoomName,
-  budgetPhp: BudgetPhp,
+  /** Null when the room has no budget. */
+  budgetPhp: BudgetPhp.nullable(),
+  /** False when the room does without wishlists. */
+  wishlists: z.boolean(),
   exchangeDate: LocalDate,
   hulaDays: HulaDays,
   timezone: Timezone,
@@ -80,14 +87,25 @@ export const Prompt = z.strictObject({ id: Id, textEn: z.string(), textTl: z.str
 export const CreateRoomRequest = z
   .strictObject({
     name: RoomName,
-    budgetPhp: BudgetPhp,
+    budgetPhp: BudgetPhp.nullable().default(null),
+    wishlists: z.boolean().default(true),
     exchangeDate: LocalDate,
     hulaDays: HulaDays.default(5),
     timezone: Timezone.default("Asia/Manila"),
-    organizer: z.strictObject({ displayName: DisplayName, pin: Pin }),
+    organizer: z.strictObject({
+      displayName: DisplayName,
+      pin: Pin,
+      household: Household.default(null),
+    }),
     /** Everyone except the organizer. */
     players: z
-      .array(z.strictObject({ displayName: DisplayName, isKid: z.boolean().default(false) }))
+      .array(
+        z.strictObject({
+          displayName: DisplayName,
+          isKid: z.boolean().default(false),
+          household: Household.default(null),
+        }),
+      )
       .max(LIMITS.maxPlayers - 1),
     /** Pairs of display names, since ids do not exist yet. */
     blockedPairs: z.array(z.tuple([DisplayName, DisplayName])).max(500).default([]),
@@ -117,7 +135,8 @@ export const LoginRequest = z.strictObject({ playerId: Id, pin: Pin });
 export const UpdateRoomRequest = z
   .strictObject({
     name: RoomName,
-    budgetPhp: BudgetPhp,
+    budgetPhp: BudgetPhp.nullable(),
+    wishlists: z.boolean(),
     exchangeDate: LocalDate,
     hulaDays: HulaDays,
     timezone: Timezone,
@@ -132,6 +151,7 @@ export const UpdateRoomRequest = z
           displayName: DisplayName.optional(),
           isKid: z.boolean().optional(),
           managedBy: Id.nullable().optional(),
+          household: Household.optional(),
         }),
       )
       .max(LIMITS.maxPlayers),
@@ -150,6 +170,7 @@ export const RoomSettings = z.strictObject({
   players: z.array(
     PlayerSummary.extend({
       managedBy: Id.nullable(),
+      household: Household,
       pinLockedUntil: Timestamp.nullable(),
       hasWishlist: z.boolean(),
     }),

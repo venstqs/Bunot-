@@ -288,7 +288,7 @@ export function GalleryShowcase() {
               </div>
               <CardDescription>
                 Room code <strong className="text-warm">{snapshot.room.code}</strong> · Budget{" "}
-                <strong className="text-warm">{formatPhp(snapshot.room.budgetPhp)}</strong> ·
+                <strong className="text-warm">{snapshot.room.budgetPhp === null ? "None" : formatPhp(snapshot.room.budgetPhp)}</strong> ·
                 Exchange{" "}
                 <strong className="text-warm">
                   {formatLocalDate(snapshot.room.exchangeDate)}

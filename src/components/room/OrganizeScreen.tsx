@@ -6,9 +6,10 @@ import { PageShell } from "@/components/layout/PageShell";
 import { Button, buttonClasses, ErrorNote, Modal, SelectField, TextField } from "@/components/ui";
 import { api, ApiRequestError } from "@/lib/api-client";
 import type { ModeratedHint, RequestOf, RoomSettings } from "@/lib/contract";
-import { formatLocalDate, formatPhp, ROOM_STATUS_LABEL } from "../lib/format";
+import { formatLocalDate, roomLine, ROOM_STATUS_LABEL } from "../lib/format";
 import { CopyButton } from "./CopyButton";
-import { DetailsFields, detailsReady, type Details } from "./DetailsFields";
+import { DetailsFields, detailsReady, fromDetails, toDetails, type Details } from "./DetailsFields";
+import { Households, type HouseholdMap } from "./Households";
 import { AddNames, PairPicker } from "./PeopleFields";
 import { errorText, useLive } from "./useRoom";
 
@@ -80,7 +81,7 @@ export function OrganizeScreen({ code }: { code: string }) {
       </Link>
       <h1 className="mt-4 font-condensed text-5xl leading-[0.95] font-extrabold break-words">{room.name}</h1>
       <p className="mt-2 text-muted">
-        {ROOM_STATUS_LABEL[room.status]}. {formatPhp(room.budgetPhp)} budget, gifts on {formatLocalDate(room.exchangeDate)}.
+        {ROOM_STATUS_LABEL[room.status]}. {roomLine(room)}.
       </p>
 
       <div className="mt-8 space-y-12">
@@ -107,7 +108,8 @@ export function OrganizeScreen({ code }: { code: string }) {
         <People {...props} isOpen={isOpen} />
         {isOpen ? (
           <>
-            <Section title="Keep apart" intro="These pairs won't draw each other.">
+            <EditHouseholds {...props} />
+            <Section title="Other pairs to keep apart" intro="Anyone else who shouldn't draw each other.">
               <PairPicker
                 people={players.map((p) => ({ id: p.id, name: p.displayName }))}
                 pairs={settings.blockedPairs.map((p) => [p.playerA, p.playerB])}
@@ -120,7 +122,7 @@ export function OrganizeScreen({ code }: { code: string }) {
             <EditDetails {...props} />
           </>
         ) : null}
-        {!isOpen && room.status !== "drawn" ? <Hints code={code} onError={setError} /> : null}
+        {!isOpen && room.status !== "drawn" && room.hulaDays > 0 ? <Hints code={code} onError={setError} /> : null}
       </div>
     </PageShell>
   );
@@ -169,7 +171,7 @@ function DrawNames({ settings, busy, change, onDraw }: SectionProps & { onDraw: 
         open={asking}
         onClose={() => setAsking(false)}
         title="Draw names now?"
-        description="This can't be undone. After this you can't add or remove people, or change the date and budget."
+        description="This can't be undone. After this you can't add or remove people, or change the rules."
         footer={
           <>
             <Button variant="ghost" onClick={() => setAsking(false)}>
@@ -191,7 +193,7 @@ function DrawNames({ settings, busy, change, onDraw }: SectionProps & { onDraw: 
         {waiting.length > 0 ? (
           <p className="leading-relaxed text-muted">
             Still not in: <strong className="text-warm">{waiting.map((p) => p.displayName).join(", ")}</strong>. They
-            can join after the draw, but someone will be buying for them without a wishlist.
+            can join after the draw.
           </p>
         ) : (
           <p className="text-muted">Everyone is in.</p>
@@ -204,20 +206,22 @@ function DrawNames({ settings, busy, change, onDraw }: SectionProps & { onDraw: 
 function StartReveal({ settings, busy, onStart }: { settings: RoomSettings; busy: boolean; onStart: () => Promise<boolean> }) {
   const [asking, setAsking] = useState(false);
   const { room } = settings;
+  const hasWeek = room.hulaDays > 0;
+  const canStart = room.status === "hula" || !hasWeek;
   return (
     <Section title="Reveal Night" intro="Open the TV screen on the TV's browser or a laptop plugged into it, and log in there. Then start the night here.">
       <div className="space-y-3">
         <CopyButton path={`/r/${room.code}/tv`} label="Copy the TV link" fullWidth />
-        <Button size="lg" fullWidth disabled={room.status !== "hula"} onClick={() => setAsking(true)}>
+        <Button size="lg" fullWidth disabled={!canStart} onClick={() => setAsking(true)}>
           Start Reveal Night
         </Button>
-        {room.status !== "hula" ? <p className="text-sm text-muted">You can start it once Guessing Week has begun.</p> : null}
+        {!canStart ? <p className="text-sm text-muted">You can start it once Guessing Week has begun.</p> : null}
       </div>
       <Modal
         open={asking}
         onClose={() => setAsking(false)}
         title="Start Reveal Night?"
-        description={`Hints, guesses and letters close for everyone. The exchange is on ${formatLocalDate(room.exchangeDate)}.`}
+        description={`${hasWeek ? "Hints, guesses and letters" : "Letters"} close for everyone. The exchange is on ${formatLocalDate(room.exchangeDate)}.`}
         footer={
           <>
             <Button variant="ghost" onClick={() => setAsking(false)}>
@@ -237,14 +241,15 @@ function StartReveal({ settings, busy, onStart }: { settings: RoomSettings; busy
 
 function People({ settings, busy, change, isOpen }: SectionProps & { isOpen: boolean }) {
   const [editing, setEditing] = useState<Player | null>(null);
-  const { players } = settings;
+  const { players, room } = settings;
   const nameOf = (id: string) => players.find((p) => p.id === id)?.displayName ?? "";
   const describe = (p: Player) =>
     [
       p.isOrganizer && "Organizer",
       p.isKid && (p.managedBy ? `Kid, ${nameOf(p.managedBy)} plays for them` : "Kid"),
       p.pinLockedUntil ? "Locked after 5 wrong PINs" : !p.hasJoined && "Not joined yet",
-      p.hasJoined && !p.hasWishlist && "No wishes yet",
+      p.household !== null && `Household ${p.household}`,
+      room.wishlists && p.hasJoined && !p.hasWishlist && "No wishes yet",
     ]
       .filter(Boolean)
       .join(". ");
@@ -359,18 +364,38 @@ function EditPerson(props: {
   );
 }
 
-function EditDetails({ settings: { room }, busy, change }: SectionProps) {
-  const saved: Details = {
-    name: room.name,
-    budget: String(room.budgetPhp),
-    exchangeDate: room.exchangeDate,
-    hulaDays: room.hulaDays,
-    timezone: room.timezone,
-  };
-  const [draft, setDraft] = useState<Details | null>(null);
-  const value = draft ?? saved;
+function EditHouseholds({ settings: { players }, busy, change }: SectionProps) {
+  const [draft, setDraft] = useState<HouseholdMap | null>(null);
+  const value =
+    draft ?? Object.fromEntries(players.flatMap((p) => (p.household === null ? [] : [[p.id, p.household]])));
   return (
-    <Section title="Details">
+    <Section title="Households" intro="People who live together won't draw each other.">
+      <Households people={players.map((p) => ({ id: p.id, name: p.displayName }))} value={value} onChange={setDraft} />
+      {draft ? (
+        <Button
+          size="lg"
+          fullWidth
+          className="mt-4"
+          loading={busy}
+          onClick={async () => {
+            const updatePlayers = players
+              .filter((p) => p.household !== (draft[p.id] ?? null))
+              .map((p) => ({ id: p.id, household: draft[p.id] ?? null }));
+            if (updatePlayers.length === 0 || (await change({ updatePlayers }))) setDraft(null);
+          }}
+        >
+          Save households
+        </Button>
+      ) : null}
+    </Section>
+  );
+}
+
+function EditDetails({ settings: { room }, busy, change }: SectionProps) {
+  const [draft, setDraft] = useState<Details | null>(null);
+  const value = draft ?? toDetails(room);
+  return (
+    <Section title="Date and house rules">
       <DetailsFields value={value} onChange={setDraft} />
       <Button
         size="lg"
@@ -380,8 +405,7 @@ function EditDetails({ settings: { room }, busy, change }: SectionProps) {
         loading={busy}
         disabled={!draft || !detailsReady(value)}
         onClick={async () => {
-          const { budget, ...rest } = value;
-          if (await change({ ...rest, budgetPhp: Number(budget) })) setDraft(null);
+          if (await change(fromDetails(value))) setDraft(null);
         }}
       >
         Save details

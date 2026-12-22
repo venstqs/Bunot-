@@ -10,6 +10,7 @@ export type MockPlayer = {
   isOrganizer: boolean;
   isKid: boolean;
   managedBy: string | null;
+  household: number | null;
   wishes: WishInput[];
 };
 export type MockHint = {
@@ -52,6 +53,7 @@ export const mockPlayers: MockPlayer[] = roster.map(([displayName, wishes, isKid
   isOrganizer: i === 0,
   isKid,
   managedBy: displayName === "Junior" ? uuid(1, 5) : null,
+  household: displayName.startsWith("Grand") ? 1 : null,
   wishes,
 }));
 
@@ -142,6 +144,7 @@ export const mockRoom = {
   code: "PASKX",
   name: "Dela Cruz Family Christmas",
   budgetPhp: 500,
+  wishlists: true,
   exchangeDate: "2027-12-24",
   hulaDays: MOCK_HULA_DAYS,
   timezone: "Asia/Manila",

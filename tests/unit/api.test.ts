@@ -271,6 +271,40 @@ describe("the draw", () => {
     expect((await host.api.getRoom(code)).status).toBe("joining");
   });
 
+  it("never pairs people from the same household", async () => {
+    for (let i = 0; i < 6; i++) {
+      await db.query("delete from rate_limits");
+      const { host, code, ids } = await newRoom({
+        organizer: { displayName: "Ana", pin: "1111", household: 1 },
+        players: [
+          { displayName: "Ben", household: 1 },
+          { displayName: "Carla", household: 2 },
+          { displayName: "Dan", household: 2 },
+          { displayName: "Ela" },
+        ],
+      });
+      await host.api.updateRoom(code, { updatePlayers: [{ id: ids.Ela!, household: 3 }] });
+      await host.api.lockRoom(code);
+      const { rows } = await db.query(
+        `select 1 from assignments a join players g on g.id = a.giver_id join players r on r.id = a.receiver_id
+         join rooms on rooms.id = a.room_id where rooms.code = $1 and g.household = r.household`, [code],
+      );
+      expect(rows).toEqual([]);
+    }
+  });
+
+  it("names the household that is too big to keep apart, and shows households to no one else", async () => {
+    const { host, code, ids } = await newRoom();
+    await host.api.updateRoom(code, {
+      updatePlayers: ["Ana", "Ben", "Carla"].map((n) => ({ id: ids[n]!, household: 1 })),
+    });
+    await expect(host.api.lockRoom(code)).rejects.toMatchObject({
+      code: "draw_impossible",
+      message: expect.stringContaining("Household 1 is 3 of 5 people"),
+    });
+    expect(JSON.stringify(await host.api.getRoom(code))).not.toContain("household");
+  });
+
   it("never repeats last year's pairs when the rooms are linked", async () => {
     const pairs = async (r: Awaited<ReturnType<typeof newRoom>>) => {
       await r.host.api.lockRoom(r.code);
@@ -390,6 +424,32 @@ describe("Hula Week and Reveal Night", () => {
     await host.api.nextReveal(code, { from: null });
     await expect(phones.Ben!.api.putLiham({ text: "x" })).rejects.toMatchObject({ code: "wrong_status" });
     await expect(phones.Ben!.api.getKeepsake()).rejects.toMatchObject({ code: "wrong_status" });
+  });
+
+  it("can skip the budget, wishlists, hints and guesses", async () => {
+    const { host, code, phones } = await fullRoom({ budgetPhp: undefined, wishlists: false, hulaDays: 0 });
+    expect(await host.api.getRoom(code)).toMatchObject({ budgetPhp: null, wishlists: false, hulaDays: 0 });
+    await expect(
+      phones.Ben!.api.putWishlist({ wishes: [{ title: "Mug", note: null, url: null }] }),
+    ).rejects.toMatchObject({ code: "forbidden" });
+    await host.api.lockRoom(code);
+    // Even on the exchange day no week opens, and the night starts from the draw.
+    at("2027-12-24T12:00:00Z");
+    await expect(host.api.getHula()).rejects.toMatchObject({ code: "wrong_status" });
+    await phones.Ben!.api.putLiham({ text: "hi" });
+    let state: RevealState = await host.api.nextReveal(code, { from: null });
+    while (state.phase === "in_progress") {
+      expect(state.card.finalGuess).toBeNull();
+      state = await host.api.nextReveal(code, { from: { index: state.card.index, step: state.card.step } });
+    }
+    expect((await host.api.getLeaderboard(code)).entries.every((e) => e.total === 0)).toBe(true);
+  });
+
+  it("can turn a budget on and off before the draw", async () => {
+    const { host, code } = await newRoom();
+    expect((await host.api.updateRoom(code, { budgetPhp: null })).room.budgetPhp).toBeNull();
+    expect((await host.api.updateRoom(code, { name: "New" })).room.budgetPhp).toBeNull();
+    expect((await host.api.updateRoom(code, { budgetPhp: 300 })).room.budgetPhp).toBe(300);
   });
 
   it("starts a shorter week today when names are drawn late", async () => {

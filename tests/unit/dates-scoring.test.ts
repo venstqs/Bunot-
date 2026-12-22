@@ -24,6 +24,11 @@ describe("Hula days", () => {
     }
     expect(fitHulaDays("2027-12-01", "2027-12-24", 5)).toBe(5);
   });
+
+  it("never opens a week in a room that skips it", () => {
+    expect(fitHulaDays("2027-12-24", "2027-12-24", 0)).toBe(0);
+    expect(hulaDayOn("2027-12-30", "2027-12-24", 0)).toBe(0);
+  });
 });
 
 describe("scoring", () => {

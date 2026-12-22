@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Button, NameGrid, PinPad } from "@/components/ui";
 import { api } from "@/lib/api-client";
 import type { Me, PlayerSummary, RoomSummary } from "@/lib/contract";
-import { formatLocalDate, formatPhp } from "../lib/format";
+import { roomLine } from "../lib/format";
 import { PinSetup } from "./PinSetup";
 import { errorText } from "./useRoom";
 
@@ -67,7 +67,7 @@ export function JoinScreen({ room, onIn }: { room: RoomSummary; onIn: (me: Me) =
   return (
     <div>
       <p className="text-muted">
-        {room.name}, {formatPhp(room.budgetPhp)} budget, gifts on {formatLocalDate(room.exchangeDate)}
+        {room.name}. {roomLine(room)}.
       </p>
       <h1 className="mt-2 font-condensed text-6xl leading-[0.9] font-extrabold">Who are you?</h1>
       <p className="mt-3 text-muted">Tap your name. No account needed.</p>

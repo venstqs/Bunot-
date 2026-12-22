@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Button, DrawStage, ErrorNote, TextArea, useDrawShow, WishlistEmpty, WishlistItem } from "@/components/ui";
 import { api } from "@/lib/api-client";
 import { LIMITS, type Me, type MyMonito } from "@/lib/contract";
-import { formatLocalDate, formatPhp } from "../lib/format";
+import { roomLine } from "../lib/format";
 import { errorText } from "./useRoom";
 
 /** The slip with the person you drew. Folded every time the screen opens, in case someone is looking. */
@@ -44,7 +44,7 @@ export function MyPerson({ me, onSeen }: { me: Me; onSeen: () => void }) {
         <DrawStage phase={phase} name={monito?.monito.displayName ?? ""} outside={me.room.name}>
           <p className="mt-3 text-sm text-ink-soft">Keep it secret until Reveal Night.</p>
           <p className="mt-2 font-semibold">
-            {formatPhp(me.room.budgetPhp)} budget, gifts on {formatLocalDate(me.room.exchangeDate)}
+            {roomLine(me.room)}
           </p>
         </DrawStage>
         <p aria-live="polite" className="sr-only">
@@ -77,14 +77,18 @@ export function MyPerson({ me, onSeen }: { me: Me; onSeen: () => void }) {
 
       {open && monito ? (
         <section className="mt-8">
-          <h2 className="text-2xl font-bold break-words">What {monito.monito.displayName} would love</h2>
-          <div className="mt-4 space-y-2.5">
-            {monito.wishlist.length === 0 ? (
-              <WishlistEmpty playerName={monito.monito.displayName} />
-            ) : (
-              monito.wishlist.map((wish) => <WishlistItem key={wish.position} wish={wish} />)
-            )}
-          </div>
+          {me.room.wishlists ? (
+            <>
+              <h2 className="text-2xl font-bold break-words">What {monito.monito.displayName} would love</h2>
+              <div className="mt-4 space-y-2.5">
+                {monito.wishlist.length === 0 ? (
+                  <WishlistEmpty playerName={monito.monito.displayName} />
+                ) : (
+                  monito.wishlist.map((wish) => <WishlistItem key={wish.position} wish={wish} />)
+                )}
+              </div>
+            </>
+          ) : null}
           {canWrite ? <LetterWriter saved={me.liham} name={monito.monito.displayName} onSaved={onSeen} /> : null}
         </section>
       ) : null}
@@ -112,7 +116,7 @@ function LetterWriter({ saved, name, onSaved }: { saved: string | null; name: st
   }
 
   return (
-    <div className="mt-10">
+    <div className="mt-10 first:mt-0">
       <h2 className="text-2xl font-bold break-words">Your letter to {name}</h2>
       <p className="mt-1 text-muted">
         It shows on the TV on Reveal Night, right after your name. Change it any time before then.
