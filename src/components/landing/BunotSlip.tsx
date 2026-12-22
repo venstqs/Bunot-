@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { Button, Slip, SLIP_SWING_MS } from "@/components/ui";
+import { useState } from "react";
+import { Button, DrawStage, useDrawShow } from "@/components/ui";
 
-/** Sample names for the demo slip. Not the mock room, and never real data. */
+/** Sample names for the demo. Not the mock room, and never real data. */
 const SLIPS = [
   { name: "Grandma Nena", wish: "Warm slippers, size 6" },
   { name: "Uncle Boy", wish: "Barbecue tongs" },
@@ -12,36 +12,18 @@ const SLIPS = [
   { name: "Junior", wish: "Toy dinosaur, the green one!" },
 ] as const;
 
-/** The demo on the landing page, and the one thing on it that moves. */
+/** The same draw the family gets, with made-up names. Nothing moves until you press it. */
 export function BunotSlip() {
-  const [open, setOpen] = useState(false);
-  const [index, setIndex] = useState(0);
-  const timer = useRef<number | undefined>(undefined);
-  useEffect(() => () => window.clearTimeout(timer.current), []);
-
-  const slip = SLIPS[index]!;
-
-  function draw() {
-    if (!open) {
-      setOpen(true);
-      return;
-    }
-    // Fold it back, swap the name while it is closed, then open the new one.
-    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    setOpen(false);
-    timer.current = window.setTimeout(
-      () => {
-        setIndex((i) => (i + 1) % SLIPS.length);
-        setOpen(true);
-      },
-      still ? 0 : SLIP_SWING_MS + 120,
-    );
-  }
+  const { phase, play } = useDrawShow("bowl");
+  const [index, setIndex] = useState(-1);
+  const slip = SLIPS[Math.max(index, 0)]!;
+  const open = phase === "open";
+  const busy = phase === "mixing" || phase === "picked";
 
   return (
     <div className="flex flex-col items-center">
-      <Slip
-        open={open}
+      <DrawStage
+        phase={phase}
         name={slip.name}
         outside={
           <>
@@ -54,14 +36,22 @@ export function BunotSlip() {
         <p className="mt-2 text-sm text-ink-soft">They&apos;d love</p>
         <p className="mt-0.5 text-lg font-semibold leading-snug">{slip.wish}</p>
         <p className="mt-3 text-sm text-ink-soft">₱500 budget, gifts on Dec 24</p>
-      </Slip>
+      </DrawStage>
 
       <p aria-live="polite" className="sr-only">
         {open ? `You drew ${slip.name}. They would love: ${slip.wish}.` : ""}
       </p>
 
-      <Button variant="secondary" size="lg" onClick={draw} className="mt-6 min-w-[200px]">
-        {open ? "Draw another" : "Try drawing a name"}
+      <Button
+        variant="secondary"
+        size="lg"
+        aria-disabled={busy}
+        onClick={() => {
+          if (!busy) void play(async () => setIndex((i) => (i + 1) % SLIPS.length));
+        }}
+        className="mt-6 min-w-[200px]"
+      >
+        {busy ? "Mixing the bowl…" : open ? "Draw another" : "Try drawing a name"}
       </Button>
     </div>
   );

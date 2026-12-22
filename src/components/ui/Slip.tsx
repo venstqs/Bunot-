@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
 const HALF = 136; // px, height of one half of the slip
-export const SLIP_SWING_MS = 520;
+const SLIP_SWING_MS = 520;
 
 const face = {
   position: "absolute",
@@ -12,6 +12,8 @@ const face = {
 
 export type SlipProps = {
   open: boolean;
+  /** Show the other folded slips behind it while closed. */
+  pile?: boolean;
   /** Printed on the outside of the fold: whose room this is. */
   outside: ReactNode;
   name: string;
@@ -20,7 +22,7 @@ export type SlipProps = {
 };
 
 /** A folded Secret Santa slip. Its top half swings up on the crease to show the name. */
-export function Slip({ open, outside, name, children }: SlipProps) {
+export function Slip({ open, pile = true, outside, name, children }: SlipProps) {
   return (
     // Folded parts reach past the visible paper, so the slip must never catch taps meant for others.
     <div className="pointer-events-none relative w-full max-w-[340px]" style={{ height: HALF * 2, perspective: 1100 }}>
@@ -30,7 +32,7 @@ export function Slip({ open, outside, name, children }: SlipProps) {
           key={transform}
           aria-hidden="true"
           className="absolute inset-x-6 rounded-slip bg-paper-shade shadow-[0_10px_24px_-10px_rgba(0,0,0,0.7)] transition-opacity duration-300"
-          style={{ top: HALF / 2, height: HALF, transform, opacity: open ? 0 : 1 }}
+          style={{ top: HALF / 2, height: HALF, transform, opacity: open || !pile ? 0 : 1 }}
         >
           <div className="h-2 rounded-t-slip bg-gradient-to-b from-[#d8ccb6] to-transparent" />
         </div>

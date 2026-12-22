@@ -89,6 +89,56 @@ p {
   }
 }
 
+/* The draw: slips fly around the bowl, the bowl rattles, the picked one quivers, confetti. */
+@keyframes bunot-tumble {
+  from {
+    transform: var(--from);
+  }
+  to {
+    transform: var(--to);
+  }
+}
+
+@keyframes bunot-rattle {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  25% {
+    transform: translateX(-3px) rotate(-1.5deg);
+  }
+  75% {
+    transform: translateX(3px) rotate(1.5deg);
+  }
+}
+
+@keyframes bunot-quiver {
+  0%,
+  100% {
+    transform: none;
+  }
+  25% {
+    transform: rotate(-1.5deg);
+  }
+  75% {
+    transform: rotate(1.5deg);
+  }
+}
+
+@keyframes bunot-burst {
+  0% {
+    opacity: 1;
+    transform: none;
+  }
+  60% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--x), calc(var(--y) + 90px)) rotate(var(--turn));
+  }
+}
+
 @keyframes bunot-fade-up {
   from {
     opacity: 0;

@@ -188,7 +188,7 @@ function TheWeek({ me, version, reload }: { me: Me; version: number; reload: () 
     return (
       <div>
         <h1 className="text-center font-condensed text-6xl leading-[0.9] font-extrabold">Names are drawn.</h1>
-        <p className="mt-3 mb-8 text-center text-muted">Your slip is ready. Only you can see it.</p>
+        <p className="mt-3 mb-8 text-center text-muted">One of these slips is yours. Only you will see it.</p>
         <MyPerson me={me} onSeen={reload} />
         {me.hasSeenDraw ? (
           <Button

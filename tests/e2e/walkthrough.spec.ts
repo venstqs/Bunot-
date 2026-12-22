@@ -120,7 +120,17 @@ test("a family creates a room, draws, plays and reveals", async ({ browser, page
     else await page.reload();
     await expect(page.getByRole("heading", { name: "Names are drawn." })).toBeVisible();
     if (name === "Uncle Boy") await shot(page, "09-slip-closed");
-    await page.getByRole("button", { name: "Open my slip" }).click();
+    await page.getByRole("button", { name: "Draw my slip" }).click();
+    if (name === "Uncle Boy") {
+      await page.waitForTimeout(900);
+      await shot(page, "09b-mixing");
+      await expect(page.getByText("You got one…")).toBeVisible();
+      await page.waitForTimeout(700);
+      await shot(page, "09c-picked");
+      await expect(page.getByRole("button", { name: "Hide it" })).toBeVisible();
+      await page.waitForTimeout(550);
+      await shot(page, "09d-confetti");
+    }
     await expect(page.getByRole("button", { name: "Hide it" })).toBeVisible();
     await page.getByLabel("Letter", { exact: true }).fill(`Thank you for this year. Love, ${name}`);
     await page.getByRole("button", { name: "Seal my letter" }).click();

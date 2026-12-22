@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Button, ErrorNote, Slip, TextArea, WishlistEmpty, WishlistItem } from "@/components/ui";
+import { Button, DrawStage, ErrorNote, TextArea, useDrawShow, WishlistEmpty, WishlistItem } from "@/components/ui";
 import { api } from "@/lib/api-client";
 import { LIMITS, type Me, type MyMonito } from "@/lib/contract";
 import { formatLocalDate, formatPhp } from "../lib/format";
@@ -10,18 +10,25 @@ import { errorText } from "./useRoom";
 /** The slip with the person you drew. Folded every time the screen opens, in case someone is looking. */
 export function MyPerson({ me, onSeen }: { me: Me; onSeen: () => void }) {
   const [monito, setMonito] = useState<MyMonito | null>(null);
-  const [open, setOpen] = useState(false);
+  // The bowl is only for the first time; after that the slip just unfolds.
+  const { phase, setPhase, play } = useDrawShow(me.hasSeenDraw ? "closed" : "bowl");
   const [busy, setBusy] = useState(false);
+  const open = phase === "open";
   const [error, setError] = useState<string | null>(null);
 
   async function show() {
     setBusy(true);
     setError(null);
     try {
-      setMonito(await api.revealMonito());
-      // Let the name render inside the closed slip before it swings open.
-      requestAnimationFrame(() => requestAnimationFrame(() => setOpen(true)));
-      if (!me.hasSeenDraw) onSeen();
+      const prepare = async () => setMonito(await api.revealMonito());
+      if (phase === "bowl") {
+        await play(prepare);
+        onSeen();
+      } else {
+        await prepare();
+        // Let the name render inside the closed slip before it swings open.
+        requestAnimationFrame(() => requestAnimationFrame(() => setPhase("open")));
+      }
     } catch (e) {
       setError(errorText(e));
     } finally {
@@ -34,12 +41,12 @@ export function MyPerson({ me, onSeen }: { me: Me; onSeen: () => void }) {
   return (
     <div>
       <div className="flex flex-col items-center">
-        <Slip open={open} name={monito?.monito.displayName ?? ""} outside={me.room.name}>
+        <DrawStage phase={phase} name={monito?.monito.displayName ?? ""} outside={me.room.name}>
           <p className="mt-3 text-sm text-ink-soft">Keep it secret until Reveal Night.</p>
           <p className="mt-2 font-semibold">
             {formatPhp(me.room.budgetPhp)} budget, gifts on {formatLocalDate(me.room.exchangeDate)}
           </p>
-        </Slip>
+        </DrawStage>
         <p aria-live="polite" className="sr-only">
           {open && monito ? `You are the Secret Santa for ${monito.monito.displayName}.` : ""}
         </p>
@@ -48,9 +55,17 @@ export function MyPerson({ me, onSeen }: { me: Me; onSeen: () => void }) {
           size="lg"
           loading={busy}
           className="mt-6 min-w-[220px]"
-          onClick={() => (open ? setOpen(false) : void show())}
+          onClick={() => (open ? setPhase("closed") : void show())}
         >
-          {open ? "Hide it" : me.hasSeenDraw ? "Show my person" : "Open my slip"}
+          {open
+            ? "Hide it"
+            : phase === "bowl"
+              ? "Draw my slip"
+              : phase === "mixing"
+                ? "Mixing the bowl…"
+                : phase === "picked"
+                  ? "You got one…"
+                  : "Show my person"}
         </Button>
         {!open ? (
           <p className="mt-3 text-center text-sm text-muted">Make sure no one is looking at your screen.</p>
