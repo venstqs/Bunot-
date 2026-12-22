@@ -6,19 +6,18 @@ export type ButtonSize = "md" | "lg" | "icon";
 
 const variantStyles: Record<ButtonVariant, string> = {
   primary:
-    "bg-gold text-gold-ink hover:bg-gold-hover active:bg-gold-active font-semibold shadow-sm border border-transparent",
+    "bg-gold text-gold-ink hover:bg-gold-hover active:bg-gold-active font-semibold shadow-[0_3px_0_var(--bunot-gold-active)] active:translate-y-[2px] active:shadow-[0_1px_0_var(--bunot-gold-active)]",
   secondary:
-    "bg-elevated text-warm border border-border-strong hover:border-gold/70 hover:bg-[#2B3D6E] font-medium",
-  ghost:
-    "bg-transparent text-muted hover:text-warm hover:bg-elevated/70 font-medium border border-transparent",
+    "bg-elevated text-warm hover:bg-[#2c3d6c] font-semibold",
+  ghost: "bg-transparent text-muted hover:text-warm hover:bg-card font-medium",
   danger:
-    "bg-[var(--bunot-danger-solid)] text-warm hover:bg-[var(--bunot-danger-solid-hover)] font-semibold border border-transparent",
+    "bg-[var(--bunot-danger-solid)] text-warm hover:bg-[var(--bunot-danger-solid-hover)] font-semibold",
 };
 
 const sizeStyles: Record<ButtonSize, string> = {
-  md: "min-h-[var(--bunot-touch-min)] px-4 py-2.5 text-sm rounded-xl gap-2",
-  lg: "min-h-[52px] px-5 py-3 text-base rounded-2xl gap-2.5",
-  icon: "min-h-[var(--bunot-touch-min)] min-w-[var(--bunot-touch-min)] p-2 rounded-xl justify-center",
+  md: "min-h-[var(--bunot-touch-min)] px-5 py-2.5 text-sm rounded-full gap-2",
+  lg: "min-h-[56px] px-7 py-3 text-base rounded-full gap-2.5",
+  icon: "min-h-[var(--bunot-touch-min)] min-w-[var(--bunot-touch-min)] p-2 rounded-full justify-center",
 };
 
 export type ButtonStyleOptions = {
@@ -36,7 +35,7 @@ export function buttonClasses({
   className,
 }: ButtonStyleOptions = {}): string {
   return cn(
-    "inline-flex items-center justify-center text-center leading-snug transition-colors duration-150 select-none cursor-pointer",
+    "inline-flex items-center justify-center text-center leading-snug transition-[color,background-color,transform,box-shadow] duration-100 select-none cursor-pointer",
     "focus-visible:outline-2 focus-visible:outline-gold focus-visible:outline-offset-2",
     "disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none",
     variantStyles[variant],

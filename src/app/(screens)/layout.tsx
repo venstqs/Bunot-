@@ -5,9 +5,10 @@ import { SiteHeader } from "@/components/layout/SiteHeader";
 import { ElderModeProvider } from "@/components/providers/ElderModeProvider";
 import "@/styles/globals.css";
 
+// Variable, with the width and optical-size axes, so headlines can be set condensed.
 const bricolage = Bricolage_Grotesque({
   subsets: ["latin"],
-  weight: ["600", "700", "800"],
+  axes: ["wdth", "opsz"],
   variable: "--font-bricolage",
   display: "swap",
 });
@@ -21,15 +22,17 @@ const inter = Inter({
 
 export const metadata: Metadata = {
   title: {
-    default: "Bunot! — Family Secret Santa from one link",
+    default: "Bunot! Family bunutan from one link",
     template: "%s · Bunot!",
   },
   description:
-    "Run a Filipino family bunutan (Secret Santa) straight from one shared link. No app to install, just pick your name, set a PIN, spin the tambiolo, and enjoy Reveal Night.",
+    "Run your family's bunutan from one shared link: pick your name, draw your monito, trade hints all week and reveal it all on the TV.",
   icons: {
     icon: "/icon.svg",
   },
 };
+
+const elderModeScript = `try{document.documentElement.dataset.elder=localStorage.getItem("bunot:elder-mode")==="true"?"true":"false"}catch(e){}`;
 
 export const viewport: Viewport = {
   themeColor: "#101A33",
@@ -37,7 +40,15 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className={`${bricolage.variable} ${inter.variable}`}>
+    <html
+      lang="en"
+      className={`${bricolage.variable} ${inter.variable}`}
+      suppressHydrationWarning
+    >
+      <head>
+        {/* Applies Big text before first paint, so the page does not jump after loading. */}
+        <script dangerouslySetInnerHTML={{ __html: elderModeScript }} />
+      </head>
       <body className="flex min-h-dvh flex-col bg-ground text-warm">
         <ElderModeProvider>
           <a
@@ -50,10 +61,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           <main id="main-content" className="relative flex-1">
             {children}
           </main>
-          <footer className="border-t border-border-subtle/60 bg-ground/90">
-            <div className="mx-auto max-w-3xl px-4 py-5 text-center text-xs leading-relaxed text-muted sm:px-6">
-              Bunot! · Website only — no app to install · Built for Filipino families
-            </div>
+          <footer className="mx-auto w-full max-w-5xl px-5 pt-10 pb-8 text-sm text-muted sm:px-8">
+            Bunot! runs in the browser on any phone, laptop or TV. There is nothing to install.
           </footer>
         </ElderModeProvider>
       </body>

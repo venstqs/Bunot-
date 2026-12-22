@@ -1,22 +1,24 @@
 import type { HTMLAttributes } from "react";
 import { cn } from "../lib/cn";
 
-export type CardVariant = "default" | "elevated" | "highlight" | "inset";
+/** Night panels for the room; "paper" for what a player keeps: a monito card, a Liham. */
+export type CardVariant = "default" | "elevated" | "highlight" | "inset" | "paper";
 export type CardPadding = "none" | "sm" | "md" | "lg";
 
 const variantStyles: Record<CardVariant, string> = {
-  default: "bg-card border border-border-subtle rounded-2xl",
-  elevated: "bg-elevated border border-border-strong rounded-2xl shadow-lg shadow-black/25",
-  highlight:
-    "bg-card border-2 border-gold/70 rounded-2xl shadow-[0_0_0_1px_rgba(244,183,64,0.18),0_12px_32px_rgba(0,0,0,0.3)]",
-  inset: "bg-inset border border-border-subtle/80 rounded-xl",
+  default: "bg-card text-warm rounded-panel",
+  elevated: "bg-elevated text-warm rounded-panel shadow-[0_18px_40px_-12px_rgba(0,0,0,0.55)]",
+  highlight: "bg-card text-warm rounded-panel ring-1 ring-inset ring-gold/65",
+  inset: "bg-inset text-warm rounded-control",
+  paper:
+    "bunot-paper bg-paper text-ink rounded-slip shadow-[0_1px_0_var(--bunot-paper-shade),0_18px_40px_-14px_rgba(0,0,0,0.6)]",
 };
 
 const paddingStyles: Record<CardPadding, string> = {
   none: "",
-  sm: "p-3.5",
-  md: "p-5",
-  lg: "p-6 sm:p-7",
+  sm: "p-4",
+  md: "p-5 sm:p-6",
+  lg: "p-6 sm:p-8",
 };
 
 export type CardProps = HTMLAttributes<HTMLDivElement> & {
@@ -45,14 +47,14 @@ export function CardHeader({ className, ...props }: HTMLAttributes<HTMLDivElemen
 export function CardTitle({ className, ...props }: HTMLAttributes<HTMLHeadingElement>) {
   return (
     <h3
-      className={cn("font-display text-lg font-bold leading-snug text-warm", className)}
+      className={cn("font-display text-lg font-bold leading-snug", className)}
       {...props}
     />
   );
 }
 
 export function CardDescription({ className, ...props }: HTMLAttributes<HTMLParagraphElement>) {
-  return <p className={cn("text-sm leading-relaxed text-muted", className)} {...props} />;
+  return <p className={cn("text-sm leading-relaxed text-muted [.bunot-paper_&]:text-ink-soft", className)} {...props} />;
 }
 
 export function CardContent({ className, ...props }: HTMLAttributes<HTMLDivElement>) {

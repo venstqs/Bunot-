@@ -1,51 +1,65 @@
-/* Bunot! design tokens — deep navy ground, card navy, warm gold accent */
+/*
+ * Bunot! design tokens.
+ * Two surfaces: night (navy, the room) and paper (warm white, the things worth keeping:
+ * the bunot slip, a monito card, a Liham). Gold is for the one thing to tap.
+ */
 
 :root {
-  /* Ground & surfaces */
-  --bunot-ground: #101A33;
-  --bunot-card: #1B2748;
-  --bunot-elevated: #24335C;
-  --bunot-inset: #14203D;
+  /* Night */
+  --bunot-ground: #101a33;
+  --bunot-card: #1b2748;
+  --bunot-elevated: #24335c;
+  --bunot-inset: #16213f;
   --bunot-overlay: rgba(8, 14, 30, 0.82);
 
-  /* Borders */
-  --bunot-border-subtle: #2E3E6B;
-  --bunot-border-strong: #465B96;
-  --bunot-border-gold: rgba(244, 183, 64, 0.55);
+  /* Lines: used only where they separate something */
+  --bunot-border-subtle: #2a3963;
+  --bunot-border-strong: #465b96;
+  --bunot-border-gold: rgba(244, 183, 64, 0.5);
 
-  /* Brand accent (gold) */
-  --bunot-gold: #F4B740;
-  --bunot-gold-hover: #F7C65E;
-  --bunot-gold-active: #E0A226;
-  --bunot-gold-ink: #101A33; /* ~9.5:1 contrast on #F4B740 */
-  --bunot-gold-soft: #332919;
-  --bunot-gold-soft-text: #FDE29B;
+  /* Gold */
+  --bunot-gold: #f4b740;
+  --bunot-gold-hover: #f7c65e;
+  --bunot-gold-active: #e0a226;
+  --bunot-gold-ink: #101a33; /* 9.5:1 on gold */
+  --bunot-gold-soft: #2e2818;
+  --bunot-gold-soft-text: #fde29b;
 
-  /* Text */
-  --bunot-warm: #FFF8EC; /* ~16.5:1 on ground, ~13.7:1 on card */
-  --bunot-muted: #C9D0E6; /* ~11.2:1 on ground, ~9.3:1 on card */
+  /* Text on night */
+  --bunot-warm: #fff8ec; /* 16.5:1 on ground */
+  --bunot-muted: #c9d0e6; /* 11.2:1 on ground */
 
-  /* Semantic status (all >= 4.5:1 contrast) */
-  --bunot-success-bg: #14362C;
-  --bunot-success-text: #6EE7B7;
-  --bunot-success-border: #2E6F56;
+  /* Paper */
+  --bunot-paper: #fff8ec;
+  --bunot-paper-shade: #f1e6d2;
+  --bunot-ink: #101a33; /* 16.5:1 on paper */
+  --bunot-ink-soft: #46506b; /* 7.6:1 on paper */
 
-  --bunot-danger-solid: #C83E56;
-  --bunot-danger-solid-hover: #B03249;
-  --bunot-danger-bg: #3D1A27;
-  --bunot-danger-text: #FDA4AF;
-  --bunot-danger-border: #8C3349;
+  /* Status (each at least 4.5:1 on its own background) */
+  --bunot-success-bg: #14362c;
+  --bunot-success-text: #6ee7b7;
+  --bunot-success-border: #2e6f56;
 
-  --bunot-info-bg: #16304D;
-  --bunot-info-text: #7DD3FC;
-  --bunot-info-border: #2A5685;
+  --bunot-danger-solid: #c83e56;
+  --bunot-danger-solid-hover: #b03249;
+  --bunot-danger-bg: #3d1a27;
+  --bunot-danger-text: #fda4af;
+  --bunot-danger-border: #8c3349;
 
-  /* Touch target & type scale */
+  --bunot-info-bg: #16304d;
+  --bunot-info-text: #7dd3fc;
+  --bunot-info-border: #2a5685;
+
+  /* Radius by role, not one size everywhere */
+  --bunot-radius-slip: 6px; /* paper */
+  --bunot-radius-control: 14px; /* keys, inputs, tiles */
+  --bunot-radius-panel: 22px; /* night panels */
+
   --bunot-touch-min: 44px;
   --bunot-font-size-base: 16px;
 }
 
-/* Elder Mode: raises text size and touch targets across the app */
+/* Elder Mode: larger text and touch targets everywhere */
 html[data-elder="true"] {
   --bunot-font-size-base: 19.5px;
   --bunot-touch-min: 52px;
@@ -56,7 +70,6 @@ html[data-elder="true"] body {
   line-height: 1.6;
 }
 
-/* Reduced motion: respect user preference everywhere */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

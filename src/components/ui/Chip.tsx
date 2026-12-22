@@ -27,9 +27,9 @@ export function Chip({
         "focus-visible:outline-2 focus-visible:outline-gold focus-visible:outline-offset-2",
         "disabled:opacity-55 disabled:cursor-not-allowed",
         selected
-          ? "bg-gold text-gold-ink border border-gold font-semibold"
-          : "bg-inset text-warm border border-border-subtle hover:border-gold/60 hover:bg-elevated font-medium",
-        locked && selected && "ring-2 ring-gold/40 ring-offset-2 ring-offset-card",
+          ? "bg-gold text-gold-ink font-semibold"
+          : "bg-elevated text-warm hover:bg-[#2c3d6c] font-medium",
+        locked && selected && "ring-2 ring-gold/40 ring-offset-2 ring-offset-ground",
         className,
       )}
       {...props}
@@ -52,7 +52,7 @@ export type BadgeSize = "sm" | "md";
 
 const badgeToneStyles: Record<BadgeTone, string> = {
   gold: "bg-[var(--bunot-gold-soft)] text-[var(--bunot-gold-soft-text)] border-[var(--bunot-border-gold)]",
-  navy: "bg-inset text-muted border-border-subtle",
+  navy: "bg-card text-muted",
   success:
     "bg-[var(--bunot-success-bg)] text-[var(--bunot-success-text)] border-[var(--bunot-success-border)]",
   danger:
@@ -80,7 +80,7 @@ export function Badge({
   return (
     <span
       className={cn(
-        "inline-flex max-w-full items-center gap-1 rounded-full border font-semibold whitespace-normal break-words",
+        "inline-flex max-w-full items-center gap-1 rounded-full border border-transparent font-semibold whitespace-normal break-words",
         badgeToneStyles[tone],
         badgeSizeStyles[size],
         className,

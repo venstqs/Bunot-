@@ -4,7 +4,6 @@ import type { PlayerSummary } from "@/lib/contract";
 import { cn } from "../lib/cn";
 import { getInitials } from "../lib/format";
 import { useElderMode } from "../providers/ElderModeProvider";
-import { Badge } from "./Chip";
 
 export type NameGridProps = {
   players: PlayerSummary[];
@@ -15,6 +14,13 @@ export type NameGridProps = {
   ariaLabel?: string;
   className?: string;
 };
+
+/** One line of plain words instead of a row of badges. */
+function describe(player: PlayerSummary, showJoinStatus: boolean) {
+  const parts = [player.isOrganizer && "Organizer", player.isKid && "Kid"];
+  if (showJoinStatus && !player.hasJoined) parts.push("Not joined yet");
+  return parts.filter(Boolean).join(", ");
+}
 
 export function NameGrid({
   players,
@@ -31,15 +37,13 @@ export function NameGrid({
     <div
       role="group"
       aria-label={ariaLabel}
-      className={cn(
-        "grid gap-2.5",
-        isElder ? "grid-cols-1 gap-3" : "grid-cols-2 sm:grid-cols-3",
-        className,
-      )}
+      className={cn("grid gap-2", isElder ? "grid-cols-1" : "grid-cols-2 sm:grid-cols-3", className)}
     >
       {players.map((player) => {
         const isSelected = player.id === selectedId;
         const isDisabled = disabledIds?.has(player.id) ?? false;
+        const joined = player.hasJoined || !showJoinStatus;
+        const meta = describe(player, showJoinStatus);
 
         return (
           <button
@@ -49,49 +53,34 @@ export function NameGrid({
             aria-pressed={isSelected}
             onClick={() => onSelect?.(player)}
             className={cn(
-              "min-h-[60px] w-full min-w-0 rounded-xl border p-3 text-left flex items-start gap-2.5 transition-colors duration-150 cursor-pointer",
+              "flex min-h-[64px] w-full min-w-0 items-center gap-3 rounded-control p-3 text-left transition-colors duration-100 cursor-pointer",
               "focus-visible:outline-2 focus-visible:outline-gold focus-visible:outline-offset-2",
               "disabled:opacity-50 disabled:cursor-not-allowed",
-              isSelected
-                ? "bg-elevated border-2 border-gold shadow-[0_0_0_1px_rgba(244,183,64,0.2)]"
-                : "bg-inset border-border-subtle hover:border-gold/60 hover:bg-elevated",
+              isSelected ? "bg-paper text-ink" : "bg-elevated text-warm hover:bg-[#2c3d6c]",
             )}
           >
             <span
               aria-hidden="true"
               className={cn(
-                "shrink-0 flex h-9 w-9 items-center justify-center rounded-full font-display text-xs font-bold",
+                "flex h-10 w-10 shrink-0 items-center justify-center rounded-full font-display text-sm font-bold",
                 isSelected
-                  ? "bg-gold text-gold-ink"
-                  : player.hasJoined
-                    ? "bg-card text-warm border border-border-strong"
-                    : "bg-card text-muted border border-border-subtle",
+                  ? "bg-ink text-paper"
+                  : joined
+                    ? "bg-gold text-gold-ink"
+                    : "border-2 border-dashed border-border-strong text-muted",
               )}
             >
               {getInitials(player.displayName)}
             </span>
-
-            <span className="min-w-0 flex-1 flex flex-col">
-              <span className="text-sm font-semibold leading-snug text-warm break-words">
+            <span className="flex min-w-0 flex-1 flex-col">
+              <span className="break-words text-[15px] font-semibold leading-snug">
                 {player.displayName}
               </span>
-              <span className="mt-1.5 flex flex-wrap items-center gap-1">
-                {player.isOrganizer ? (
-                  <Badge tone="gold" size="sm">
-                    Host
-                  </Badge>
-                ) : null}
-                {player.isKid ? (
-                  <Badge tone="info" size="sm">
-                    Kid
-                  </Badge>
-                ) : null}
-                {showJoinStatus ? (
-                  <Badge tone={player.hasJoined ? "success" : "navy"} size="sm">
-                    {player.hasJoined ? "Joined" : "Not yet"}
-                  </Badge>
-                ) : null}
-              </span>
+              {meta ? (
+                <span className={cn("mt-0.5 text-xs", isSelected ? "text-ink-soft" : "text-muted")}>
+                  {meta}
+                </span>
+              ) : null}
             </span>
           </button>
         );

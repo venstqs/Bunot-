@@ -47,10 +47,8 @@ export function ProgressBar({
               <span
                 key={index}
                 className={cn(
-                  "h-3 flex-1 rounded-full border transition-colors duration-200",
-                  active
-                    ? "border-gold bg-gold"
-                    : "border-border-subtle bg-inset",
+                  "h-2 flex-1 rounded-full transition-colors duration-200",
+                  active ? "bg-gold" : "bg-card",
                 )}
               />
             );
@@ -63,7 +61,7 @@ export function ProgressBar({
           aria-valuemin={0}
           aria-valuemax={safeMax}
           aria-valuenow={clamped}
-          className="h-3 w-full overflow-hidden rounded-full border border-border-subtle bg-inset"
+          className="h-2 w-full overflow-hidden rounded-full bg-card"
         >
           <div
             className="h-full rounded-full bg-gold transition-[width] duration-300 ease-out"

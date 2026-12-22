@@ -20,7 +20,7 @@ export function WishlistItem({
   return (
     <div
       className={cn(
-        "rounded-xl border border-border-subtle bg-inset p-3.5 sm:p-4 flex items-start gap-3 min-w-0",
+        "rounded-control bg-inset p-4 flex items-start gap-3 min-w-0",
         className,
       )}
     >
@@ -44,10 +44,10 @@ export function WishlistItem({
                 href={wish.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-[var(--bunot-border-gold)] bg-[var(--bunot-gold-soft)] px-3 text-xs font-semibold text-[var(--bunot-gold-soft-text)] hover:bg-[#42341F] transition-colors"
+                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-1 text-sm font-semibold text-gold underline decoration-gold/40 underline-offset-4 hover:decoration-gold"
               >
-                <span>View link</span>
-                <span aria-hidden="true">↗</span>
+                <span>Open the link</span>
+                <span className="sr-only">(opens in a new tab)</span>
               </a>
             ) : null}
 
@@ -92,7 +92,7 @@ export function WishlistEmpty({
   return (
     <div
       className={cn(
-        "rounded-xl border border-dashed border-border-strong bg-inset/70 text-center",
+        "rounded-control border-2 border-dashed border-border-subtle text-center",
         compact ? "p-4" : "p-6",
         className,
       )}

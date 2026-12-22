@@ -42,6 +42,24 @@ export function Modal({
         event.preventDefault();
         onClose();
       }
+      // Keep Tab inside the dialog while it is open.
+      if (event.key === "Tab" && dialogRef.current) {
+        const focusable = dialogRef.current.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), input:not([disabled]), select, textarea, [tabindex]:not([tabindex="-1"])',
+        );
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        const active = document.activeElement;
+        if (!first || !last) {
+          event.preventDefault();
+        } else if (event.shiftKey && (active === first || active === dialogRef.current)) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && active === last) {
+          event.preventDefault();
+          first.focus();
+        }
+      }
     };
 
     window.addEventListener("keydown", handleKeyDown);
@@ -73,7 +91,7 @@ export function Modal({
         tabIndex={-1}
         className={cn(
           "relative w-full max-w-md max-h-[90dvh] overflow-y-auto",
-          "rounded-t-3xl sm:rounded-2xl border border-border-strong bg-card p-5 sm:p-6 shadow-2xl shadow-black/50",
+          "rounded-t-panel sm:rounded-panel bg-card p-5 sm:p-7 shadow-[0_24px_60px_-10px_rgba(0,0,0,0.7)]",
           "focus:outline-none motion-safe:animate-[bunot-fade-up_0.18s_ease-out]",
           className,
         )}
@@ -101,7 +119,7 @@ export function Modal({
               type="button"
               onClick={onClose}
               aria-label="Close dialog"
-              className="shrink-0 flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border border-border-subtle bg-inset text-lg font-bold text-muted hover:border-border-strong hover:text-warm transition-colors cursor-pointer"
+              className="-mt-1 -mr-1 flex min-h-[44px] min-w-[44px] shrink-0 cursor-pointer items-center justify-center rounded-full text-2xl text-muted transition-colors hover:bg-elevated hover:text-warm"
             >
               ×
             </button>
