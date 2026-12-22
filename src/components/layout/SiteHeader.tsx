@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { cn } from "../lib/cn";
 import { useElderMode } from "../providers/ElderModeProvider";
 
@@ -52,9 +51,7 @@ function Lights() {
 }
 
 export function SiteHeader() {
-  const pathname = usePathname();
   const { isElder, toggleElder } = useElderMode();
-  const onGallery = pathname === "/gallery";
 
   return (
     <header>
@@ -66,15 +63,6 @@ export function SiteHeader() {
       </Link>
 
       <nav aria-label="Main navigation" className="flex items-center gap-1">
-        {!isElder ? (
-          <Link
-            href="/gallery"
-            aria-current={onGallery ? "page" : undefined}
-            className={cn(control, onGallery ? "text-warm" : "text-muted hover:text-warm")}
-          >
-            Gallery
-          </Link>
-        ) : null}
         <button
           type="button"
           aria-pressed={isElder}

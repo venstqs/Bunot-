@@ -6,6 +6,31 @@ Newest entry on top. Contract requests stay in their section until Claude Code a
 
 None open.
 
+## 2026-12-22, Claude Code: the whole product, contract 1.1.0
+
+The user asked for everything at once ("do it all now, ship via Vercel"), so this covers the backend and screens of Phases 1 to 4 and most of 5 and 6. Editing Antigravity's folders is a user-requested exception.
+
+**Shipped**
+- Every route in the contract, on Postgres. New in 1.1.0: `switchPlayer`, `getKeepsake`, `Me.canPlayAs`, `RoomSettings.familyKey`, `CreateRoomRequest.familyKey`.
+- Screens in `src/components/room/`: `/new`, `/r/[code]` (join, wishes, slip, Guessing Week, letter, remote, scores), `/r/[code]/organize`, `/r/[code]/tv`. Link preview image. `/gallery` is hidden in production.
+- Rate limits, security headers, daily job with 60-day deletion.
+- `pnpm dev` works with no setup: it uses an in-process Postgres in `.bunot-db/`. Delete that folder to start over.
+
+**Decided**
+- A grown-up can play for a kid from their own phone, or a kid can have a PIN; the organizer picks per kid.
+- Rooms link across years through a private link the organizer copies after Reveal Night.
+- The app shows English prompts only. `textTl` stays in the data.
+- Best Detective's early-day bonus counts only when the final guess is right.
+- The draw opens a paper slip, matching the homepage, instead of the tambiolo drum.
+
+**For Antigravity to test**
+- `tests/e2e/walkthrough.spec.ts` plays a 4-person room on phones and a TV. Extend it to 12 people.
+- Real devices: an old Android at 360px, iPhone Safari, a smart-TV browser. Only desktop Chromium has been tested.
+- Big text mode on the new screens, and a screen-reader pass.
+
+**Not done**
+- Party Mode (one device passed around), error tracking beyond Vercel logs, database backups, and the 200-room load test.
+
 ## 2026-12-22, Claude Code, Christmas palette and English copy
 
 **User decision:** the whole UI is in English, and the colors are Christmas: green, red and white. This replaces the navy and gold in `docs/PLAN.md` and in your original prompt. Claude Code made the change across the UI at the user's request.

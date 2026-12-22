@@ -1,4 +1,4 @@
-# Bunot! contract v1.0.0
+# Bunot! contract v1.1.0
 
 The source of truth is `src/lib/contract.ts`; this page explains it. Only Claude Code edits either one. To ask for a change, add it under "Contract requests" in `HANDOFF.md`.
 
@@ -31,12 +31,14 @@ const state = await client.getReveal(mockRoom.code);
 | `updateRoom` | PATCH /api/rooms/[code] | Organizer | setup, joining (`name` and `resetPinPlayerIds`: any) |
 | `lockRoom` | POST /api/rooms/[code]/lock | Organizer | joining |
 | `getMe` | GET /api/me | Player | any |
+| `switchPlayer` | POST /api/me/switch | Player, for kids they look after | any |
 | `putWishlist` | PUT /api/me/wishlist | Player | setup, joining, drawn, hula |
 | `revealMonito` | POST /api/me/reveal | Player | drawn and later |
 | `getHula` | GET /api/me/hula | Player | hula |
 | `sendHint` | POST /api/me/hint | Player | hula, once per day |
 | `setGuess` | POST /api/me/guess | Player | hula, once per day |
 | `putLiham` | PUT /api/me/liham | Player | drawn, hula |
+| `getKeepsake` | GET /api/me/keepsake | Player | done |
 | `listHints` † | GET /api/rooms/[code]/hints | Organizer | any |
 | `hideHint` † | PATCH /api/rooms/[code]/hints/[hintId] | Organizer | any |
 | `getReveal` | GET /api/rooms/[code]/reveal | Room | any |
@@ -51,6 +53,11 @@ const state = await client.getReveal(mockRoom.code);
 
 - **Status order:** setup → joining (`updateRoom({ status: "joining" })`) → drawn (`lockRoom`) → hula (daily job) → reveal (first `nextReveal`) → done (after the last Liham).
 - **Login:** the first login for a name sets the PIN; later ones check it. `hasJoined` tells you which one to show. After an organizer reset, `hasJoined` is false again.
+- **Kids:** set `managedBy` on a kid and that grown-up plays for them. Nobody can log in as such a kid; the grown-up logs in as themselves and calls `switchPlayer`. `Me.canPlayAs` lists who they may switch to. A kid with `managedBy: null` has their own PIN.
+- **PIN reset:** signs that player out everywhere. The organizer cannot reset their own.
+- **Next year:** `RoomSettings.familyKey` goes into `CreateRoomRequest.familyKey` to keep last year's pairs apart. Names must match. If that leaves no valid draw, repeats are allowed; blocked pairs never are.
+- **Hula dates:** the week is the `hulaDays` days before the exchange, in the room's timezone. The last day stays open until Reveal Night starts. A late draw shortens `hulaDays`, so the week starts that day.
+- **Hula day changes:** every read of a room brings its day up to date, so the daily job is a backup.
 - **Reveal remote:** send the position on screen as `from` (`null` to start). If someone already advanced, you get `stale`: refetch and carry on.
 - **Reveal cards:** a `guess` card has no Santa field, and a `santa` card has no Liham field. `finalGuess` and `liham` can be null. The reveal order is never sent, because it is the gift chain.
 - **Final guess:** the last guess a player made, even if they skipped the last day.
@@ -79,10 +86,12 @@ Channel `room:{code}` (`roomChannel(code)`) carries only `{ type: "room-updated"
 
 ## Data model
 
-Tables are in `supabase/migrations/`. All 11 have RLS on with no policies, and anon has no privileges, so only the server's service role can read them.
+Tables are in `supabase/migrations/`. All 12 have RLS on with no policies, and anon has no privileges, so only the server's service role can read them.
 
 Differences from the table in `PLAN.md`:
 
+- `rate_limits` counts requests under a keyed hash of the caller's address.
+- The server connects to Postgres directly (`POSTGRES_URL`) instead of through the service-role REST API, so the draw, PIN lockout and reveal run in transactions.
 - `rooms.hula_day` is the open day, 0 before Hula Week. `rooms.group_key` links one family's rooms across years.
 - `reveal_state` uses `player_order` and `position`, since `order` and `index` are SQL keywords. `player_order` is server-only; the plan had it readable by the room.
 - `past_pairs` stores `giver_key` and `receiver_key`, keyed hashes of names. Player ids change every year, so they could never match, and plain names would outlive the 60-day deletion.
@@ -105,4 +114,4 @@ Differences from the table in `PLAN.md`:
 | Card with no Liham | `status: "reveal", revealAt: { index: 0, step: "liham" }` |
 | Loading state | `delayMs: 1500` |
 
-The mock draw is not random. The real one arrives in Phase 2.
+The mock draw is not random; `src/server/draw.ts` is.

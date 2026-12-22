@@ -20,10 +20,13 @@ const inter = Inter({
   display: "swap",
 });
 
+const host = process.env.VERCEL_PROJECT_PRODUCTION_URL;
+
 export const metadata: Metadata = {
+  metadataBase: new URL(host ? `https://${host}` : "http://localhost:3000"),
   title: {
     default: "Bunot! Family Secret Santa from one link",
-    template: "%s · Bunot!",
+    template: "%s, Bunot!",
   },
   description:
     "Run your family's Secret Santa from one shared link: pick your name, draw who you're giving to, trade hints all week and reveal it all on the TV.",

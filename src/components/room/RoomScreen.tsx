@@ -1,0 +1,250 @@
+"use client";
+
+import Link from "next/link";
+import { useState } from "react";
+import { PageShell } from "@/components/layout/PageShell";
+import { Button, buttonClasses, Chip, ErrorNote, ProgressBar } from "@/components/ui";
+import { api } from "@/lib/api-client";
+import type { Me } from "@/lib/contract";
+import { cn } from "../lib/cn";
+import { addDays, formatLocalDate, formatPhp } from "../lib/format";
+import { CopyButton } from "./CopyButton";
+import { JoinScreen } from "./JoinScreen";
+import { MyPerson } from "./MyPerson";
+import { AfterTheNight, RevealTonight } from "./RevealNight";
+import { Today } from "./Today";
+import { errorText, useRoom } from "./useRoom";
+import { WishlistEditor } from "./WishlistEditor";
+
+export function RoomScreen({ code }: { code: string }) {
+  const { view, version, refresh, setMe } = useRoom(code);
+
+  if (view.state === "loading") {
+    return (
+      <PageShell size="phone">
+        <p className="py-16 text-center text-muted">Opening the room…</p>
+      </PageShell>
+    );
+  }
+  if (view.state === "error") {
+    return (
+      <PageShell size="phone">
+        <h1 className="font-condensed text-5xl leading-none font-extrabold">
+          {view.missing ? "We can't find that room" : "That didn't load"}
+        </h1>
+        <p className="mt-4 text-muted">
+          {view.missing
+            ? "Check the link or the five letters with whoever sent them. Rooms are deleted 60 days after the exchange."
+            : view.message}
+        </p>
+        <div className="mt-6">
+          {view.missing ? (
+            <Link href="/" className={buttonClasses({ size: "lg" })}>
+              Go to the home page
+            </Link>
+          ) : (
+            <Button size="lg" onClick={() => void refresh()}>
+              Try again
+            </Button>
+          )}
+        </div>
+      </PageShell>
+    );
+  }
+  if (view.state === "out") {
+    return (
+      <PageShell size="phone">
+        <JoinScreen room={view.room} onIn={setMe} />
+      </PageShell>
+    );
+  }
+  return (
+    <PageShell size="phone">
+      {/* Switching player rebuilds the screen, so nothing of the last person's stays up. */}
+      <PlayerHome key={view.me.player.id} me={view.me} version={version} refresh={refresh} setMe={setMe} />
+    </PageShell>
+  );
+}
+
+type HomeProps = {
+  me: Me;
+  version: number;
+  refresh: () => Promise<void>;
+  setMe: (me: Me) => void;
+};
+
+function PlayerHome({ me, version, refresh, setMe }: HomeProps) {
+  const { room, player } = me;
+  const reload = () => void refresh();
+  return (
+    <>
+      <PlayingAs me={me} setMe={setMe} />
+      {room.status === "setup" || room.status === "joining" ? <BeforeTheDraw me={me} reload={reload} /> : null}
+      {room.status === "drawn" || room.status === "hula" ? (
+        <TheWeek me={me} version={version} reload={reload} />
+      ) : null}
+      {room.status === "reveal" ? <RevealTonight me={me} version={version} onChange={reload} /> : null}
+      {room.status === "done" ? <AfterTheNight me={me} version={version} /> : null}
+
+      <nav aria-label="Room" className="mt-14 flex flex-wrap gap-2 border-t border-border-subtle pt-6">
+        {player.isOrganizer ? (
+          <Link href={`/r/${room.code}/organize`} className={buttonClasses({ variant: "secondary" })}>
+            Organize the room
+          </Link>
+        ) : null}
+        {room.status !== "setup" && room.status !== "joining" ? (
+          <Link href={`/r/${room.code}/tv`} className={buttonClasses({ variant: "secondary" })}>
+            TV screen
+          </Link>
+        ) : null}
+        <Button variant="ghost" onClick={() => void api.logout().then(refresh, refresh)}>
+          Log out
+        </Button>
+      </nav>
+    </>
+  );
+}
+
+function PlayingAs({ me, setMe }: { me: Me; setMe: (me: Me) => void }) {
+  const [error, setError] = useState<string | null>(null);
+  return (
+    <div className="mb-8">
+      <p className="text-sm text-muted">
+        {me.room.name}. Playing as <strong className="text-warm">{me.player.displayName}</strong>
+      </p>
+      {me.canPlayAs.length > 0 ? (
+        <div className="mt-3 flex flex-wrap items-center gap-2">
+          {me.canPlayAs.map((p) => (
+            <Chip
+              key={p.id}
+              onClick={() =>
+                void api.switchPlayer({ playerId: p.id }).then(setMe, (e: unknown) => setError(errorText(e)))
+              }
+            >
+              Switch to {p.displayName}
+            </Chip>
+          ))}
+        </div>
+      ) : null}
+      <ErrorNote>{error}</ErrorNote>
+    </div>
+  );
+}
+
+function BeforeTheDraw({ me, reload }: { me: Me; reload: () => void }) {
+  const { room, player } = me;
+  const joined = room.players.filter((p) => p.hasJoined).length;
+  return (
+    <div className="space-y-10">
+      <header>
+        <h1 className="font-condensed text-6xl leading-[0.9] font-extrabold">You&apos;re in.</h1>
+        <p className="mt-3 leading-relaxed text-muted">
+          {formatPhp(room.budgetPhp)} budget, gifts on {formatLocalDate(room.exchangeDate)}.{" "}
+          {player.isOrganizer
+            ? "Draw names once everyone has joined."
+            : "You'll draw a name once the organizer locks the room."}
+        </p>
+      </header>
+      {player.isOrganizer ? (
+        <CopyButton
+          path={`/r/${room.code}`}
+          label="Share the link"
+          share={`Join our Secret Santa, ${room.name}. Tap your name:`}
+          variant="primary"
+          fullWidth
+        />
+      ) : null}
+      <WishlistEditor wishes={me.wishlist} onSaved={reload} />
+      <section>
+        <ProgressBar label="Joined so far" value={joined} max={room.players.length} />
+        <ul className="mt-4 flex flex-wrap gap-2">
+          {room.players.map((p) => (
+            <li
+              key={p.id}
+              className={cn(
+                "rounded-full px-3.5 py-1.5 text-sm break-words",
+                p.hasJoined ? "bg-elevated" : "border border-dashed border-border-strong text-muted",
+              )}
+            >
+              {p.displayName}
+              <span className="sr-only">{p.hasJoined ? ", joined" : ", not yet"}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </div>
+  );
+}
+
+function TheWeek({ me, version, reload }: { me: Me; version: number; reload: () => void }) {
+  const { room } = me;
+  const inWeek = room.status === "hula";
+  // Stays until they choose to go on, so a refresh never snatches the slip away.
+  const [firstLook, setFirstLook] = useState(!me.hasSeenDraw);
+  const [tab, setTab] = useState<"today" | "person" | "list">(inWeek && me.hasSeenDraw ? "today" : "person");
+
+  // First things first: nothing else competes with opening your slip.
+  if (firstLook) {
+    return (
+      <div>
+        <h1 className="text-center font-condensed text-6xl leading-[0.9] font-extrabold">Names are drawn.</h1>
+        <p className="mt-3 mb-8 text-center text-muted">Your slip is ready. Only you can see it.</p>
+        <MyPerson me={me} onSeen={reload} />
+        {me.hasSeenDraw ? (
+          <Button
+            size="lg"
+            fullWidth
+            className="mt-10"
+            onClick={() => {
+              setTab(inWeek ? "today" : "person");
+              setFirstLook(false);
+            }}
+          >
+            {inWeek ? "Go to today's hint" : "Done"}
+          </Button>
+        ) : null}
+      </div>
+    );
+  }
+
+  const tabs = [
+    ...(inWeek ? [["today", "Today"] as const] : []),
+    ["person", "My person"] as const,
+    ["list", "My wishes"] as const,
+  ];
+  return (
+    <div>
+      <div role="tablist" aria-label="Room sections" className="mb-8 flex gap-1 rounded-full bg-inset p-1">
+        {tabs.map(([key, label]) => (
+          <button
+            key={key}
+            type="button"
+            role="tab"
+            id={`tab-${key}`}
+            aria-selected={tab === key}
+            aria-controls="tab-panel"
+            onClick={() => setTab(key)}
+            className={cn(
+              "min-h-[var(--bunot-touch-min)] flex-1 cursor-pointer rounded-full px-3 text-sm font-semibold",
+              tab === key ? "bg-paper text-ink" : "text-muted hover:text-warm",
+            )}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+      <div role="tabpanel" id="tab-panel" aria-labelledby={`tab-${tab}`}>
+        {!inWeek && tab === "person" ? (
+          <p className="mb-8 rounded-panel bg-card p-5 leading-relaxed text-muted">
+            Guessing Week opens on{" "}
+            <strong className="text-warm">{formatLocalDate(addDays(room.exchangeDate, -room.hulaDays))}</strong>.
+            Until then, find a gift and write your letter.
+          </p>
+        ) : null}
+        {tab === "today" ? <Today version={version} /> : null}
+        {tab === "person" ? <MyPerson me={me} onSeen={reload} /> : null}
+        {tab === "list" ? <WishlistEditor wishes={me.wishlist} onSaved={reload} /> : null}
+      </div>
+    </div>
+  );
+}

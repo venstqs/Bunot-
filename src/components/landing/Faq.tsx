@@ -25,7 +25,7 @@ const QUESTIONS = [
   },
   {
     q: "Can the kids join?",
-    a: "Yes. Add them as players and mark them as kids. Big text mode helps grandparents read along.",
+    a: "Yes. Mark them as kids and choose a grown-up to play for them from their own phone. Older kids can have their own PIN instead.",
   },
   {
     q: "What happens to our room after Christmas?",

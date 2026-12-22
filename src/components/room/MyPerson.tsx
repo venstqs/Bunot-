@@ -1,0 +1,122 @@
+"use client";
+
+import { useState } from "react";
+import { Button, ErrorNote, Slip, TextArea, WishlistEmpty, WishlistItem } from "@/components/ui";
+import { api } from "@/lib/api-client";
+import { LIMITS, type Me, type MyMonito } from "@/lib/contract";
+import { formatLocalDate, formatPhp } from "../lib/format";
+import { errorText } from "./useRoom";
+
+/** The slip with the person you drew. Folded every time the screen opens, in case someone is looking. */
+export function MyPerson({ me, onSeen }: { me: Me; onSeen: () => void }) {
+  const [monito, setMonito] = useState<MyMonito | null>(null);
+  const [open, setOpen] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function show() {
+    setBusy(true);
+    setError(null);
+    try {
+      setMonito(await api.revealMonito());
+      // Let the name render inside the closed slip before it swings open.
+      requestAnimationFrame(() => requestAnimationFrame(() => setOpen(true)));
+      if (!me.hasSeenDraw) onSeen();
+    } catch (e) {
+      setError(errorText(e));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const canWrite = me.room.status === "drawn" || me.room.status === "hula";
+
+  return (
+    <div>
+      <div className="flex flex-col items-center">
+        <Slip open={open} name={monito?.monito.displayName ?? ""} outside={me.room.name}>
+          <p className="mt-3 text-sm text-ink-soft">Keep it secret until Reveal Night.</p>
+          <p className="mt-2 font-semibold">
+            {formatPhp(me.room.budgetPhp)} budget, gifts on {formatLocalDate(me.room.exchangeDate)}
+          </p>
+        </Slip>
+        <p aria-live="polite" className="sr-only">
+          {open && monito ? `You are the Secret Santa for ${monito.monito.displayName}.` : ""}
+        </p>
+        <Button
+          variant={open ? "secondary" : "primary"}
+          size="lg"
+          loading={busy}
+          className="mt-6 min-w-[220px]"
+          onClick={() => (open ? setOpen(false) : void show())}
+        >
+          {open ? "Hide it" : me.hasSeenDraw ? "Show my person" : "Open my slip"}
+        </Button>
+        {!open ? (
+          <p className="mt-3 text-center text-sm text-muted">Make sure no one is looking at your screen.</p>
+        ) : null}
+        <div className="mt-3 w-full">
+          <ErrorNote>{error}</ErrorNote>
+        </div>
+      </div>
+
+      {open && monito ? (
+        <section className="mt-8">
+          <h2 className="text-2xl font-bold break-words">What {monito.monito.displayName} would love</h2>
+          <div className="mt-4 space-y-2.5">
+            {monito.wishlist.length === 0 ? (
+              <WishlistEmpty playerName={monito.monito.displayName} />
+            ) : (
+              monito.wishlist.map((wish) => <WishlistItem key={wish.position} wish={wish} />)
+            )}
+          </div>
+          {canWrite ? <LetterWriter saved={me.liham} name={monito.monito.displayName} onSaved={onSeen} /> : null}
+        </section>
+      ) : null}
+    </div>
+  );
+}
+
+function LetterWriter({ saved, name, onSaved }: { saved: string | null; name: string; onSaved: () => void }) {
+  const [text, setText] = useState(saved ?? "");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const isSaved = saved !== null && text.trim() === saved;
+
+  async function save() {
+    setBusy(true);
+    setError(null);
+    try {
+      await api.putLiham({ text });
+      onSaved();
+    } catch (e) {
+      setError(errorText(e));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="mt-10">
+      <h2 className="text-2xl font-bold break-words">Your letter to {name}</h2>
+      <p className="mt-1 text-muted">
+        It shows on the TV on Reveal Night, right after your name. Change it any time before then.
+      </p>
+      <TextArea
+        className="mt-4"
+        label="Letter"
+        rows={7}
+        maxLength={LIMITS.lihamChars}
+        value={text}
+        onChange={(e) => setText(e.target.value)}
+        placeholder="Something you never say out loud but want them to hear."
+      />
+      <div className="mt-3 space-y-3">
+        <ErrorNote>{error}</ErrorNote>
+        <Button size="lg" fullWidth loading={busy} disabled={!text.trim() || isSaved} onClick={save}>
+          {isSaved ? "Letter saved" : saved === null ? "Seal my letter" : "Save changes"}
+        </Button>
+      </div>
+    </div>
+  );
+}

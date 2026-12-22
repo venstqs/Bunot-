@@ -34,6 +34,11 @@ export function formatLocalDate(localDate: string): string {
   return `${month} ${day}, ${year}`;
 }
 
+/** Moves a calendar date by whole days. UTC is only a ruler here, so nothing can shift. */
+export function addDays(localDate: string, days: number): string {
+  return new Date(Date.parse(`${localDate}T00:00:00Z`) + days * 86_400_000).toISOString().slice(0, 10);
+}
+
 /** Returns up to 2 uppercase initials; treats hyphens as word breaks cleanly. */
 export function getInitials(displayName: string): string {
   const parts = displayName
@@ -48,7 +53,7 @@ export function getInitials(displayName: string): string {
 export const ROOM_STATUS_LABEL: Record<RoomStatus, string> = {
   setup: "Setting up",
   joining: "Joining open",
-  drawn: "Monito drawn",
+  drawn: "Names drawn",
   hula: "Guessing Week",
   reveal: "Reveal Night",
   done: "Finished",

@@ -100,8 +100,8 @@ export function WishlistEmpty({
       <p className="font-display text-sm font-bold text-warm">No wishes yet</p>
       <p className="mt-1 text-sm text-muted">
         {playerName
-          ? `${playerName} hasn't added any wishes yet — surprise them!`
-          : "No wishes added yet — feel free to pick a thoughtful surprise!"}
+          ? `${playerName} hasn't added any wishes yet. Surprise them!`
+          : "Nothing here yet, so pick a thoughtful surprise."}
       </p>
     </div>
   );

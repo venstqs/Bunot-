@@ -26,5 +26,7 @@ The full plan is `docs/PLAN.md`; the API and data model are `docs/CONTRACT.md`. 
 
 ## Commands
 `pnpm dev`, `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build`. All four checks run in CI.
-Migrations are tested on in-process Postgres (PGlite), so no Docker is needed.
+Tests and `pnpm dev` use in-process Postgres (PGlite), so no Docker is needed. `.bunot-db/` holds the dev data.
+Production: Vercel project `bunot`, Supabase in Singapore. Apply migrations with `scripts/migrate.mjs` before deploying code that needs them.
+Browser walkthrough: `pnpm test:e2e --project=phone`.
 Next.js docs for the installed version: `node_modules/next/dist/docs/`.

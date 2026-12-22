@@ -1,11 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { useElderMode } from "@/components/providers/ElderModeProvider";
-import { Button, Modal, buttonClasses } from "@/components/ui";
+import { buttonClasses } from "@/components/ui";
 import { BunotSlip } from "./BunotSlip";
 import { Faq } from "./Faq";
+import { CodeForm } from "./CodeForm";
 import { HulaPreview } from "./HulaPreview";
 import { TvPreview } from "./TvPreview";
 
@@ -70,11 +71,10 @@ function Section(props: { id: string; title: string; intro?: string; children: R
 
 export function LandingContent() {
   const { isElder } = useElderMode();
-  const [createOpen, setCreateOpen] = useState(false);
   const create = (
-    <Button size="lg" onClick={() => setCreateOpen(true)}>
+    <Link href="/new" className={buttonClasses({ size: "lg" })}>
       Create a room
-    </Button>
+    </Link>
   );
 
   return (
@@ -88,10 +88,8 @@ export function LandingContent() {
             Make a room, drop the link in the family group chat, and everyone draws a name from
             their own phone. Then a week of hints, and the big reveal on the TV.
           </p>
-          <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
-            {create}
-            <p className="text-sm text-muted">Got a link from family? Just open it.</p>
-          </div>
+          <div className="mt-8">{create}</div>
+          <CodeForm />
         </div>
 
         {!isElder ? <BunotSlip /> : null}
@@ -213,29 +211,6 @@ export function LandingContent() {
           </section>
         </>
       ) : null}
-
-      <Modal
-        open={createOpen}
-        onClose={() => setCreateOpen(false)}
-        title="Creating a room comes next"
-        description="The steps for making a room arrive in Phase 1. Until then, every piece of the app is on the gallery page."
-        footer={
-          <>
-            <Button variant="ghost" onClick={() => setCreateOpen(false)}>
-              Close
-            </Button>
-            <Link
-              href="/gallery"
-              onClick={() => setCreateOpen(false)}
-              className={buttonClasses({ variant: "primary" })}
-            >
-              Open the gallery
-            </Link>
-          </>
-        }
-      >
-        {null}
-      </Modal>
     </div>
   );
 }

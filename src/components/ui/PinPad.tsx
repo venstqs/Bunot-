@@ -13,6 +13,7 @@ export type PinPadProps = {
   error?: string | null;
   disabled?: boolean;
   loading?: boolean;
+  loadingText?: string;
   className?: string;
 };
 
@@ -59,6 +60,7 @@ export function PinPad({
   error = null,
   disabled = false,
   loading = false,
+  loadingText = "Checking your PIN…",
   className,
 }: PinPadProps) {
   const isLocked = disabled || loading;
@@ -144,7 +146,7 @@ export function PinPad({
             {error}
           </p>
         ) : loading ? (
-          <p className="text-sm text-muted">Checking your PIN…</p>
+          <p className="text-sm text-muted">{loadingText}</p>
         ) : null}
       </div>
 

@@ -1,0 +1,437 @@
+"use client";
+
+import Link from "next/link";
+import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from "react";
+import { PageShell } from "@/components/layout/PageShell";
+import { Button, buttonClasses, ErrorNote, Modal, SelectField, TextField } from "@/components/ui";
+import { api, ApiRequestError } from "@/lib/api-client";
+import type { ModeratedHint, RequestOf, RoomSettings } from "@/lib/contract";
+import { formatLocalDate, formatPhp, ROOM_STATUS_LABEL } from "../lib/format";
+import { CopyButton } from "./CopyButton";
+import { DetailsFields, detailsReady, type Details } from "./DetailsFields";
+import { AddNames, PairPicker } from "./PeopleFields";
+import { errorText, useLive } from "./useRoom";
+
+type Change = RequestOf<"updateRoom">;
+type Player = RoomSettings["players"][number];
+
+export function OrganizeScreen({ code }: { code: string }) {
+  const [settings, setSettings] = useState<RoomSettings | null>(null);
+  const [blocked, setBlocked] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  const load = useCallback(async () => {
+    try {
+      setSettings(await api.getSettings(code));
+      setBlocked(null);
+    } catch (e) {
+      const isAccess = e instanceof ApiRequestError && ["unauthorized", "forbidden", "not_found"].includes(e.code);
+      if (isAccess) setBlocked(errorText(e));
+      else setError(errorText(e));
+    }
+  }, [code]);
+  useEffect(() => {
+    // Everything it sets happens after a network reply.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    void load();
+  }, [load]);
+  useLive(code, load, 20_000);
+
+  /** True when it worked, so a form knows it can close. */
+  async function run(action: () => Promise<RoomSettings | void>): Promise<boolean> {
+    setBusy(true);
+    setError(null);
+    try {
+      const next = await action();
+      if (next) setSettings(next);
+      else await load();
+      return true;
+    } catch (e) {
+      setError(errorText(e));
+      return false;
+    } finally {
+      setBusy(false);
+    }
+  }
+  const change = (body: Change) => run(() => api.updateRoom(code, body));
+
+  if (blocked || !settings) {
+    return (
+      <PageShell size="phone">
+        <p className="text-muted">{blocked ?? error ?? "Opening…"}</p>
+        {blocked ? (
+          <Link href={`/r/${code}`} className={buttonClasses({ size: "lg", className: "mt-6" })}>
+            Go to the room
+          </Link>
+        ) : null}
+      </PageShell>
+    );
+  }
+
+  const { room, players } = settings;
+  const isOpen = room.status === "setup" || room.status === "joining";
+  const props = { settings, busy, change };
+
+  return (
+    <PageShell size="phone">
+      <Link href={`/r/${code}`} className="text-sm font-semibold text-gold underline underline-offset-4">
+        Back to your own screen
+      </Link>
+      <h1 className="mt-4 font-condensed text-5xl leading-[0.95] font-extrabold break-words">{room.name}</h1>
+      <p className="mt-2 text-muted">
+        {ROOM_STATUS_LABEL[room.status]}. {formatPhp(room.budgetPhp)} budget, gifts on {formatLocalDate(room.exchangeDate)}.
+      </p>
+
+      <div className="mt-8 space-y-12">
+        {/* Kept at the top: it can come from any part of the page. */}
+        {error ? (
+          <div className="sticky top-3 z-10">
+            <ErrorNote>{error}</ErrorNote>
+          </div>
+        ) : null}
+        {isOpen ? (
+          <>
+            <Invite settings={settings} />
+            <DrawNames {...props} onDraw={() => run(async () => void (await api.lockRoom(code)))} />
+          </>
+        ) : null}
+        {room.status === "drawn" || room.status === "hula" ? (
+          <StartReveal settings={settings} busy={busy} onStart={() => run(async () => void (await api.nextReveal(code, { from: null })))} />
+        ) : null}
+        {room.status === "reveal" || room.status === "done" ? (
+          <Link href={`/r/${code}`} className={buttonClasses({ size: "lg", fullWidth: true })}>
+            {room.status === "reveal" ? "Open the remote" : "See the scores"}
+          </Link>
+        ) : null}
+        <People {...props} isOpen={isOpen} />
+        {isOpen ? (
+          <>
+            <Section title="Keep apart" intro="These pairs won't draw each other.">
+              <PairPicker
+                people={players.map((p) => ({ id: p.id, name: p.displayName }))}
+                pairs={settings.blockedPairs.map((p) => [p.playerA, p.playerB])}
+                disabled={busy}
+                onChange={(pairs) =>
+                  void change({ blockedPairs: pairs.map(([playerA, playerB]) => ({ playerA, playerB })) })
+                }
+              />
+            </Section>
+            <EditDetails {...props} />
+          </>
+        ) : null}
+        {!isOpen && room.status !== "drawn" ? <Hints code={code} onError={setError} /> : null}
+      </div>
+    </PageShell>
+  );
+}
+
+function Section({ title, intro, children }: { title: string; intro?: string; children: ReactNode }) {
+  return (
+    <section>
+      <h2 className="text-2xl font-bold">{title}</h2>
+      {intro ? <p className="mt-1 leading-relaxed text-muted">{intro}</p> : null}
+      <div className="mt-4">{children}</div>
+    </section>
+  );
+}
+
+function Invite({ settings: { room } }: { settings: RoomSettings }) {
+  return (
+    <div className="rounded-slip bg-paper p-6 text-ink">
+      <p className="text-ink-soft">Send this to the family group chat</p>
+      <p className="mt-1 font-condensed text-6xl leading-none font-extrabold tracking-wide text-ink-berry">{room.code}</p>
+      <p className="mt-2 text-sm text-ink-soft">The link opens the room. The code works too, typed on the home page.</p>
+      <div className="mt-4">
+        <CopyButton path={`/r/${room.code}`} label="Share the link" share={`Join our Secret Santa, ${room.name}. Tap your name:`} variant="primary" fullWidth />
+      </div>
+    </div>
+  );
+}
+
+type SectionProps = {
+  settings: RoomSettings;
+  busy: boolean;
+  change: (body: Change) => Promise<boolean>;
+};
+
+function DrawNames({ settings, busy, change, onDraw }: SectionProps & { onDraw: () => Promise<boolean> }) {
+  const [asking, setAsking] = useState(false);
+  const { players, room } = settings;
+  const waiting = players.filter((p) => !p.hasJoined);
+  return (
+    <Section title="Draw names" intro={`${players.length - waiting.length} of ${players.length} have joined.`}>
+      <Button size="lg" fullWidth variant={waiting.length === 0 ? "primary" : "secondary"} disabled={players.length < 3} onClick={() => setAsking(true)}>
+        Lock the room and draw
+      </Button>
+      {players.length < 3 ? <p className="mt-2 text-sm text-muted">You need at least 3 people.</p> : null}
+      <Modal
+        open={asking}
+        onClose={() => setAsking(false)}
+        title="Draw names now?"
+        description="This can't be undone. After this you can't add or remove people, or change the date and budget."
+        footer={
+          <>
+            <Button variant="ghost" onClick={() => setAsking(false)}>
+              Not yet
+            </Button>
+            <Button
+              loading={busy}
+              onClick={async () => {
+                const ready = room.status === "joining" || (await change({ status: "joining" }));
+                if (ready) await onDraw();
+                setAsking(false);
+              }}
+            >
+              Draw names
+            </Button>
+          </>
+        }
+      >
+        {waiting.length > 0 ? (
+          <p className="leading-relaxed text-muted">
+            Still not in: <strong className="text-warm">{waiting.map((p) => p.displayName).join(", ")}</strong>. They
+            can join after the draw, but someone will be buying for them without a wishlist.
+          </p>
+        ) : (
+          <p className="text-muted">Everyone is in.</p>
+        )}
+      </Modal>
+    </Section>
+  );
+}
+
+function StartReveal({ settings, busy, onStart }: { settings: RoomSettings; busy: boolean; onStart: () => Promise<boolean> }) {
+  const [asking, setAsking] = useState(false);
+  const { room } = settings;
+  return (
+    <Section title="Reveal Night" intro="Open the TV screen on the TV's browser or a laptop plugged into it, and log in there. Then start the night here.">
+      <div className="space-y-3">
+        <CopyButton path={`/r/${room.code}/tv`} label="Copy the TV link" fullWidth />
+        <Button size="lg" fullWidth disabled={room.status !== "hula"} onClick={() => setAsking(true)}>
+          Start Reveal Night
+        </Button>
+        {room.status !== "hula" ? <p className="text-sm text-muted">You can start it once Guessing Week has begun.</p> : null}
+      </div>
+      <Modal
+        open={asking}
+        onClose={() => setAsking(false)}
+        title="Start Reveal Night?"
+        description={`Hints, guesses and letters close for everyone. The exchange is on ${formatLocalDate(room.exchangeDate)}.`}
+        footer={
+          <>
+            <Button variant="ghost" onClick={() => setAsking(false)}>
+              Not yet
+            </Button>
+            <Button loading={busy} onClick={() => void onStart().then(() => setAsking(false))}>
+              Start the night
+            </Button>
+          </>
+        }
+      >
+        {null}
+      </Modal>
+    </Section>
+  );
+}
+
+function People({ settings, busy, change, isOpen }: SectionProps & { isOpen: boolean }) {
+  const [editing, setEditing] = useState<Player | null>(null);
+  const { players } = settings;
+  const nameOf = (id: string) => players.find((p) => p.id === id)?.displayName ?? "";
+  const describe = (p: Player) =>
+    [
+      p.isOrganizer && "Organizer",
+      p.isKid && (p.managedBy ? `Kid, ${nameOf(p.managedBy)} plays for them` : "Kid"),
+      p.pinLockedUntil ? "Locked after 5 wrong PINs" : !p.hasJoined && "Not joined yet",
+      p.hasJoined && !p.hasWishlist && "No wishes yet",
+    ]
+      .filter(Boolean)
+      .join(". ");
+  return (
+    <Section title="People">
+      <ul className="space-y-2">
+        {players.map((p) => (
+          <li key={p.id} className="flex items-center gap-3 rounded-control bg-card py-2 pr-2 pl-4">
+            <div className="min-w-0 flex-1">
+              <p className="font-semibold break-words">{p.displayName}</p>
+              <p className="text-sm text-muted">{describe(p) || "Ready"}</p>
+            </div>
+            {isOpen || !p.isOrganizer ? (
+              <Button variant="secondary" aria-label={`Edit ${p.displayName}`} onClick={() => setEditing(p)}>
+                Edit
+              </Button>
+            ) : null}
+          </li>
+        ))}
+      </ul>
+      {isOpen ? (
+        <div className="mt-5">
+          <AddNames
+            taken={players.map((p) => p.displayName)}
+            onAdd={(names) => void change({ addPlayers: names.map((displayName) => ({ displayName, isKid: false })) })}
+          />
+        </div>
+      ) : null}
+      {editing ? (
+        <EditPerson
+          player={editing}
+          grownUps={players.filter((p) => !p.isKid && p.id !== editing.id)}
+          isOpen={isOpen}
+          busy={busy}
+          onClose={() => setEditing(null)}
+          onChange={async (body) => {
+            await change(body);
+            setEditing(null);
+          }}
+        />
+      ) : null}
+    </Section>
+  );
+}
+
+function EditPerson(props: {
+  player: Player;
+  grownUps: Player[];
+  isOpen: boolean;
+  busy: boolean;
+  onClose: () => void;
+  onChange: (body: Change) => Promise<void>;
+}) {
+  const { player, isOpen, busy, onChange } = props;
+  const [role, setRole] = useState(player.isKid ? (player.managedBy ?? "self") : "adult");
+
+  function save(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const displayName = String(new FormData(event.currentTarget).get("name")).trim();
+    const isKid = role !== "adult";
+    void onChange({
+      updatePlayers: [
+        { id: player.id, displayName, isKid, managedBy: isKid && role !== "self" ? role : null },
+      ],
+    });
+  }
+
+  return (
+    <Modal open onClose={props.onClose} title={player.displayName}>
+      {isOpen ? (
+        <form onSubmit={save} className="space-y-4">
+          <TextField label="Name" name="name" required maxLength={40} defaultValue={player.displayName} />
+          {!player.isOrganizer ? (
+            <SelectField
+              label="Who plays for them?"
+              value={role}
+              onChange={(e) => setRole(e.target.value)}
+              hint="A grown-up who plays for a kid switches to them on their own phone, and sees who they drew."
+            >
+              <option value="adult">Grown-up, plays for themselves</option>
+              <option value="self">Kid with their own PIN</option>
+              {props.grownUps.map((p) => (
+                <option key={p.id} value={p.id}>
+                  Kid, {p.displayName} plays for them
+                </option>
+              ))}
+            </SelectField>
+          ) : null}
+          <Button type="submit" size="lg" fullWidth loading={busy}>
+            Save
+          </Button>
+        </form>
+      ) : null}
+      {!player.isOrganizer ? (
+        <div className="mt-6 space-y-3 border-t border-border-subtle pt-5">
+          <p className="text-sm text-muted">
+            Forgot their PIN? Reset it, then have them open the link and choose a new one right away.
+          </p>
+          <div className="flex flex-wrap gap-3">
+            <Button variant="secondary" disabled={busy} onClick={() => void onChange({ resetPinPlayerIds: [player.id] })}>
+              Reset PIN
+            </Button>
+            {isOpen ? (
+              <Button variant="danger" disabled={busy} onClick={() => void onChange({ removePlayerIds: [player.id] })}>
+                Remove from the room
+              </Button>
+            ) : null}
+          </div>
+        </div>
+      ) : null}
+    </Modal>
+  );
+}
+
+function EditDetails({ settings: { room }, busy, change }: SectionProps) {
+  const saved: Details = {
+    name: room.name,
+    budget: String(room.budgetPhp),
+    exchangeDate: room.exchangeDate,
+    hulaDays: room.hulaDays,
+    timezone: room.timezone,
+  };
+  const [draft, setDraft] = useState<Details | null>(null);
+  const value = draft ?? saved;
+  return (
+    <Section title="Details">
+      <DetailsFields value={value} onChange={setDraft} />
+      <Button
+        size="lg"
+        fullWidth
+        variant="secondary"
+        className="mt-5"
+        loading={busy}
+        disabled={!draft || !detailsReady(value)}
+        onClick={async () => {
+          const { budget, ...rest } = value;
+          if (await change({ ...rest, budgetPhp: Number(budget) })) setDraft(null);
+        }}
+      >
+        Save details
+      </Button>
+    </Section>
+  );
+}
+
+function Hints({ code, onError }: { code: string; onError: (message: string) => void }) {
+  const [hints, setHints] = useState<ModeratedHint[] | null>(null);
+
+  async function load() {
+    try {
+      setHints((await api.listHints(code)).hints);
+    } catch (e) {
+      onError(errorText(e));
+    }
+  }
+  async function toggle(hint: ModeratedHint) {
+    try {
+      const next = await api.hideHint(code, hint.id, { hidden: !hint.hidden });
+      setHints((old) => old?.map((h) => (h.id === next.id ? next : h)) ?? null);
+    } catch (e) {
+      onError(errorText(e));
+    }
+  }
+
+  return (
+    <Section title="Hints" intro="Hide one that gives too much away. You never see who wrote it or who it's for, but one of these may be meant for you.">
+      {hints === null ? (
+        <Button variant="secondary" fullWidth onClick={() => void load()}>
+          Show the hints
+        </Button>
+      ) : hints.length === 0 ? (
+        <p className="text-muted">No hints yet.</p>
+      ) : (
+        <ul className="space-y-2">
+          {hints.map((hint) => (
+            <li key={hint.id} className="flex items-center gap-3 rounded-control bg-card py-2 pr-2 pl-4">
+              <div className="min-w-0 flex-1">
+                <p className="text-sm text-muted">Day {hint.day}{hint.hidden ? ", hidden" : ""}</p>
+                <p className={`break-words ${hint.hidden ? "text-muted line-through" : ""}`}>{hint.text}</p>
+              </div>
+              <Button variant="secondary" onClick={() => void toggle(hint)}>
+                {hint.hidden ? "Show" : "Hide"}
+              </Button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </Section>
+  );
+}

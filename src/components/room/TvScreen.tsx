@@ -1,0 +1,180 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useState, type ReactNode } from "react";
+import { buttonClasses } from "@/components/ui";
+import { api } from "@/lib/api-client";
+import type { RevealCard } from "@/lib/contract";
+import { nextLabel, useReveal } from "./RevealNight";
+import { Awards, ScoreList, useLeaderboard } from "./Scores";
+import { useLive } from "./useRoom";
+
+/** Reveal Night, sized for a TV across the room. Everything scales with the screen. */
+export function TvScreen({ code }: { code: string }) {
+  const { state, error, busy, load, next } = useReveal(code, 0);
+  const [room, setRoom] = useState<{ name: string; isOrganizer: boolean } | null>(null);
+  useLive(code, load, 2_500);
+
+  useEffect(() => {
+    api.getMe().then(
+      (me) => setRoom({ name: me.room.name, isOrganizer: me.player.isOrganizer }),
+      () => {}, // Not logged in: the reveal reply says so on screen.
+    );
+  }, []);
+
+  const card = state?.phase === "in_progress" ? state.card : null;
+  const canRun = room?.isOrganizer === true && card !== null;
+  useEffect(() => {
+    if (!canRun) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "ArrowRight" && !event.repeat) void next();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  });
+
+  let content: ReactNode;
+  if (error && !state) {
+    content = (
+      <Center>
+        <h1 className="font-condensed text-[clamp(3rem,8vw,8rem)] leading-[0.9] font-extrabold">Reveal Night</h1>
+        <p className="mt-6 text-[clamp(1.1rem,2vw,2rem)] text-muted">{error.message}</p>
+        {error.code === "unauthorized" ? (
+          <Link href={`/r/${code}`} className={buttonClasses({ size: "lg", className: "mt-8" })}>
+            Log in on this screen
+          </Link>
+        ) : null}
+      </Center>
+    );
+  } else if (!state) {
+    content = <Center><p className="text-2xl text-muted">Loading…</p></Center>;
+  } else if (state.phase === "not_started") {
+    content = (
+      <Center>
+        <p className="text-[clamp(1.1rem,2.2vw,2.25rem)] text-muted">{room?.name}</p>
+        <h1 className="mt-2 font-condensed text-[clamp(4rem,14vw,15rem)] leading-[0.85] font-extrabold">Reveal Night</h1>
+        <p className="mt-8 text-[clamp(1.1rem,2.2vw,2.25rem)] text-muted">
+          Get everyone to the sofa. The organizer starts it from their phone.
+        </p>
+      </Center>
+    );
+  } else if (state.phase === "finished") {
+    content = <Finale code={code} name={room?.name ?? ""} />;
+  } else {
+    content = <Card card={state.card} total={state.total} />;
+  }
+
+  return (
+    <div className="fixed inset-0 z-40 overflow-y-auto bg-ground px-[5vw] py-[4vh]">
+      {content}
+      <div className="fixed right-[2vw] bottom-[2vh] flex items-center gap-4 text-sm text-muted">
+        {canRun && card && state?.phase === "in_progress" ? (
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => void next()}
+            className={buttonClasses({ variant: "secondary" })}
+          >
+            {nextLabel(card, state.total)}
+          </button>
+        ) : (
+          <Link href={`/r/${code}`} className="p-3 underline underline-offset-4">
+            Leave the TV screen
+          </Link>
+        )}
+      </div>
+    </div>
+  );
+}
+
+const Center = ({ children }: { children: ReactNode }) => (
+  <div className="flex min-h-full flex-col items-center justify-center text-center">{children}</div>
+);
+
+function Card({ card, total }: { card: RevealCard; total: number }) {
+  const showSanta = card.step !== "guess";
+  const label = "text-[clamp(1.1rem,2.2vw,2.5rem)] text-muted";
+  const isLetter = card.step === "liham";
+  return (
+    <div aria-live="polite" className="flex min-h-full flex-col">
+      <p className="text-[clamp(1rem,1.6vw,1.75rem)] text-muted">
+        {card.index + 1} of {total}
+      </p>
+      <div className={`grid flex-1 items-center gap-[4vw] ${isLetter ? "md:grid-cols-[1fr_1.1fr]" : ""}`}>
+        <div className="min-w-0">
+          <h1
+            className={`font-condensed leading-[0.88] font-extrabold break-words ${
+              isLetter ? "text-[clamp(2.5rem,6vw,7rem)]" : "text-[clamp(3.5rem,11vw,13rem)]"
+            }`}
+          >
+            {card.player.displayName}
+          </h1>
+          <p className={`${label} mt-[3vh]`}>{card.finalGuess ? "thinks their Santa is" : "never made a guess"}</p>
+          {card.finalGuess ? (
+            <p
+              className={`font-condensed text-[clamp(2rem,5.5vw,6.5rem)] leading-none font-extrabold break-words ${
+                showSanta && !card.guessedRight ? "text-muted line-through decoration-berry decoration-[0.08em]" : ""
+              }`}
+            >
+              {card.finalGuess.displayName}
+            </p>
+          ) : null}
+          {showSanta ? (
+            <div key={`santa ${card.index}`} className="mt-[3vh] motion-safe:animate-[bunot-fade-up_0.5s_ease-out]">
+              <p className={label}>{card.guessedRight ? "And that's right. It was" : "It was really"}</p>
+              <p
+                className={`font-condensed leading-[0.88] font-extrabold break-words text-gold ${
+                  isLetter ? "text-[clamp(3rem,7.5vw,9rem)]" : "text-[clamp(4rem,12vw,14rem)]"
+                }`}
+              >
+                {card.santa.displayName}
+              </p>
+            </div>
+          ) : null}
+        </div>
+        {isLetter ? (
+          <div
+            key={`letter ${card.index}`}
+            className="max-h-[78vh] min-w-0 overflow-y-auto rounded-slip bg-paper p-[3vw] text-ink shadow-[0_30px_60px_-20px_rgba(0,0,0,0.8)] motion-safe:animate-[bunot-fade-up_0.5s_ease-out]"
+          >
+            <p className="text-[clamp(1rem,1.6vw,1.75rem)] text-ink-berry">A letter for {card.player.displayName}</p>
+            {card.liham ? (
+              <p
+                className="mt-[1.5vh] leading-snug break-words whitespace-pre-wrap"
+                style={{
+                  // Long letters get smaller type before they need scrolling.
+                  fontSize: `clamp(1.1rem, ${card.liham.length < 250 ? 2.5 : card.liham.length < 700 ? 1.8 : 1.3}vw, 3rem)`,
+                }}
+              >
+                {card.liham}
+              </p>
+            ) : (
+              <p className="mt-[1.5vh] text-[clamp(1.1rem,2.2vw,2.5rem)] text-ink-soft">
+                No letter this time. A hug will do.
+              </p>
+            )}
+            <p className="mt-[2vh] text-[clamp(1rem,1.8vw,2rem)] font-semibold">{card.santa.displayName}</p>
+          </div>
+        ) : null}
+      </div>
+    </div>
+  );
+}
+
+function Finale({ code, name }: { code: string; name: string }) {
+  const board = useLeaderboard(code, "final");
+  return (
+    <div className="min-h-full">
+      <p className="text-[clamp(1rem,1.6vw,1.75rem)] text-muted">{name}</p>
+      <h1 className="font-condensed text-[clamp(3rem,7vw,8rem)] leading-[0.9] font-extrabold">That&apos;s everyone.</h1>
+      {board?.awards ? (
+        <div className="mt-[4vh] grid gap-[4vw] md:grid-cols-[1.2fr_1fr]">
+          <Awards awards={board.awards} large />
+          <div className="text-xl">
+            <ScoreList board={board} max={8} />
+          </div>
+        </div>
+      ) : null}
+    </div>
+  );
+}

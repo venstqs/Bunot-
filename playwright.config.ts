@@ -13,6 +13,8 @@ export default defineConfig({
   use: {
     baseURL: process.env.BASE_URL ?? `http://localhost:${port}`,
     trace: "retain-on-failure",
+    actionTimeout: 8_000,
+    ...(process.env.CHROMIUM_PATH ? { launchOptions: { executablePath: process.env.CHROMIUM_PATH } } : {}),
   },
   projects: [
     { name: "phone", use: { ...devices["Pixel 7"] } },
