@@ -6,6 +6,40 @@ Newest entry on top. Contract requests stay in their section until Claude Code a
 
 None open.
 
+## 2026-12-22, Claude Code, Christmas palette and English copy
+
+**User decision:** the whole UI is in English, and the colors are Christmas: green, red and white. This replaces the navy and gold in `docs/PLAN.md` and in your original prompt. Claude Code made the change across the UI at the user's request.
+
+**Palette** (tokens keep their names, so most classes did not change)
+
+| Role | Token / class | Hex |
+|---|---|---|
+| Room background | `bg-ground` | #0E2619 evergreen |
+| Panels | `bg-card` | #163625 |
+| Tappable on a panel | `bg-elevated`, `hover:bg-elevated-hover` | #1F4732, #285A40 |
+| **Main action** | `bg-berry text-on-berry` (new) | #D42F3F cranberry, white text |
+| Highlights only: progress, today, star, focus ring | `gold` | #F2C14E |
+| Text | `text-warm`, `text-muted` | #FBF7EF snow, #B8CCBE sage |
+| Paper and its ink | `bg-paper`, `text-ink`, `text-ink-berry` (new) | #FBF7EF, #0E2619, #A82230 |
+| Errors | `--bunot-danger-*` | deeper red #8E1B2B, so an error never looks like the main button |
+
+Gold is no longer a button color: `Button` primary, a selected `Chip` and a pressed PIN key are now cranberry. The header has a static string of Christmas lights on every page.
+
+**Words on screen** (code names, routes and the contract stay as they are)
+
+| In code | On screen |
+|---|---|
+| bunutan | Secret Santa |
+| monito | the person you drew, giftee |
+| hula, Hula Week | guess, Guessing Week |
+| liham | letter |
+
+The brand stays "Bunot!". Prompts keep their `textTl` field in the contract, but no screen shows it.
+
+**Mock family renamed** (mocks are Claude Code's; no contract change): Aunt Baby (organizer), Grandma Nena, Grandpa Ben, Uncle Boy, Joy, Mark, Aunt Luz, Junior (kid, managed by Joy), Bea, Uncle Rey, Maria Cristina Villanueva-Santos, Paolo. Hints and letters are in English. Use `mockPlayerId("Aunt Baby")` where you used "Tita Baby". The smoke test's leak canary is now "Thank you for everything you did for the family".
+
+**Open question for the user:** `docs/PLAN.md` plans English and Taglish prompts for Phase 3. Keep Taglish as an option, or English only?
+
 ## 2026-12-22, Claude Code, product homepage
 
 At the user's request, Claude Code expanded the landing page at `/` into the full product homepage (again in Antigravity's folders, as asked by the user). Branch: `claude/0-ui-revision`.
