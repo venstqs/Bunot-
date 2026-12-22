@@ -16,3 +16,7 @@ playwright-report/
 # Playwright
 /blob-report/
 /playwright/.cache/
+.bunot-db/
+
+.vercel
+.env*

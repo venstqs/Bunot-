@@ -9,15 +9,15 @@ async function run() {
   assert.equal(healthRes.status, 200, `Expected /api/health 200, got ${healthRes.status}`);
   assert.equal(
     healthRes.headers.get("x-bunot-contract"),
-    "1.0.0",
-    "Expected x-bunot-contract header to be 1.0.0",
+    "1.1.0",
+    "Expected x-bunot-contract header to be 1.1.0",
   );
   const healthJson = await healthRes.json();
   assert.equal(healthJson?.ok, true, "Expected health ok=true");
   assert.equal(
     healthJson?.data?.contractVersion,
-    "1.0.0",
-    "Expected contractVersion to be 1.0.0",
+    "1.1.0",
+    "Expected contractVersion to be 1.1.0",
   );
 
   // 2. Landing page renders without secret data

@@ -157,6 +157,8 @@ export const mockJoinedCount: Record<RoomStatus, number> = {
   done: 12,
 };
 
+export const MOCK_FAMILY_KEY = uuid(4, 1);
+
 /** Every mock player's PIN. */
 export const MOCK_PIN = "1234";
 export const MOCK_TODAY = 3;

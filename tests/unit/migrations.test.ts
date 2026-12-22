@@ -12,6 +12,7 @@ const tables = [
   "past_pairs",
   "players",
   "prompts",
+  "rate_limits",
   "reveal_state",
   "rooms",
   "wishlist_items",
@@ -76,8 +77,9 @@ describe("lockdown", () => {
   it("still hides rows if someone grants anon access by mistake", async () => {
     const setup = `insert into prompts (text_en, text_tl) values ('a', 'b');
                    grant select on prompts to anon`;
-    expect(await as("anon", "select * from prompts", setup)).toEqual([]);
-    expect(await as("service_role", "select * from prompts", setup)).toHaveLength(1);
+    const sql = "select * from prompts where text_en = 'a'";
+    expect(await as("anon", sql, setup)).toEqual([]);
+    expect(await as("service_role", sql, setup)).toHaveLength(1);
   });
 
   it("locks tables and functions added later, too", async () => {

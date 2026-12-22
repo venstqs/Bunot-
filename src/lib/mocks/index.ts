@@ -10,6 +10,7 @@ import {
   type RouteName,
 } from "../contract";
 import {
+  MOCK_FAMILY_KEY,
   MOCK_PIN,
   MOCK_TODAY,
   mockAssignments,
@@ -75,6 +76,8 @@ export function createMockClient(options: MockOptions = {}): ApiClient {
   const s = {
     room: { ...mockRoom, status: initial },
     me: options.as === undefined ? mockPlayers[5]!.id : options.as,
+    /** Who typed the PIN; differs from `me` while a grown-up plays as a kid. */
+    actor: options.as === undefined ? mockPlayers[5]!.id : options.as,
     day: options.day ?? MOCK_TODAY,
     players: mockPlayers.map((p, i): Player => {
       const joined = i < mockJoinedCount[initial];
@@ -107,7 +110,7 @@ export function createMockClient(options: MockOptions = {}): ApiClient {
     ...ref(p.id),
     isOrganizer: p.isOrganizer,
     isKid: p.isKid,
-    hasJoined: p.joined,
+    hasJoined: p.joined || p.managedBy !== null,
   });
   const room = () => ({ ...s.room, players: s.players.map(summary) });
   const wishlist = (id: string) => find(id).wishes.map((w, i) => ({ ...w, position: i + 1 }));
@@ -128,11 +131,15 @@ export function createMockClient(options: MockOptions = {}): ApiClient {
       wishlist: wishlist(p.id),
       hasSeenDraw: s.seen.has(p.id),
       liham: s.lihams.get(p.id) ?? null,
+      canPlayAs: s.players
+        .filter((o) => o.id !== p.id && (o.id === s.actor || o.managedBy === s.actor))
+        .map((o) => ref(o.id)),
     };
   };
   const settings = () => ({
     room: room(),
     blockedPairs: s.blockedPairs,
+    familyKey: MOCK_FAMILY_KEY,
     players: s.players.map((p) => ({
       ...summary(p),
       managedBy: p.managedBy,
@@ -250,7 +257,7 @@ export function createMockClient(options: MockOptions = {}): ApiClient {
       s.lihams.clear();
       s.hints = [];
       s.guesses = [];
-      s.me = s.players[0]!.id;
+      s.me = s.actor = s.players[0]!.id;
       return me();
     },
     getRoom: room,
@@ -271,11 +278,11 @@ export function createMockClient(options: MockOptions = {}): ApiClient {
         });
       }
       p.wrongPins = 0;
-      s.me = p.id;
+      s.me = s.actor = p.id;
       return me();
     },
     logout: () => {
-      s.me = null;
+      s.me = s.actor = null;
       return {};
     },
     getSettings: () => {
@@ -319,6 +326,27 @@ export function createMockClient(options: MockOptions = {}): ApiClient {
       return room();
     },
     getMe: me,
+    switchPlayer: (b) => {
+      viewer();
+      const target = find(b.playerId);
+      if (target.id !== s.actor && target.managedBy !== s.actor) {
+        fail("forbidden", "You can only play for kids you manage.");
+      }
+      s.me = target.id;
+      return me();
+    },
+    getKeepsake: () => {
+      const { id } = viewer();
+      during("done");
+      const santa = santaOf(id);
+      const guess = finalGuess(id);
+      return {
+        santa: ref(santa),
+        finalGuess: guess ? ref(guess) : null,
+        guessedRight: guess === santa,
+        liham: s.lihams.get(santa) ?? null,
+      };
+    },
     putWishlist: (b) => {
       const p = viewer();
       during("setup", "joining", "drawn", "hula");

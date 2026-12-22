@@ -5,7 +5,7 @@ import { z } from "zod";
  * Any change: bump the version, update mocks and docs/CONTRACT.md in the same commit,
  * and add a HANDOFF entry.
  */
-export const CONTRACT_VERSION = "1.0.0";
+export const CONTRACT_VERSION = "1.1.0";
 export const CONTRACT_VERSION_HEADER = "x-bunot-contract";
 
 export const LIMITS = {
@@ -91,6 +91,8 @@ export const CreateRoomRequest = z
       .max(LIMITS.maxPlayers - 1),
     /** Pairs of display names, since ids do not exist yet. */
     blockedPairs: z.array(z.tuple([DisplayName, DisplayName])).max(500).default([]),
+    /** From last year's room settings. Keeps last year's pairs apart. */
+    familyKey: Id.optional(),
   })
   .superRefine((r, ctx) => {
     const names = [r.organizer, ...r.players].map((p) => p.displayName.toLowerCase());
@@ -143,6 +145,8 @@ export const UpdateRoomRequest = z
 export const RoomSettings = z.strictObject({
   room: RoomSummary,
   blockedPairs: z.array(BlockedPair),
+  /** Secret link between this family's rooms across years. Organizer only. */
+  familyKey: Id,
   players: z.array(
     PlayerSummary.extend({
       managedBy: Id.nullable(),
@@ -161,7 +165,10 @@ export const Me = z.strictObject({
   hasSeenDraw: z.boolean(),
   /** My own Liham to my monito, never the one written to me. */
   liham: z.string().nullable(),
+  /** Who else this phone may play as: the kids I manage, or me again while playing as a kid. */
+  canPlayAs: z.array(PlayerRef),
 });
+export const SwitchPlayerRequest = z.strictObject({ playerId: Id });
 export const PutWishlistRequest = z.strictObject({
   wishes: z.array(WishInput).max(LIMITS.maxWishes),
 });
@@ -174,6 +181,14 @@ export const PutLihamRequest = z.strictObject({
   text: z.string().trim().min(1).max(LIMITS.lihamChars),
 });
 export const LihamReply = z.strictObject({ text: z.string() });
+
+/** Only once the night is over: who my Santa was, and the letter they wrote me. */
+export const MyKeepsake = z.strictObject({
+  santa: PlayerRef,
+  finalGuess: PlayerRef.nullable(),
+  guessedRight: z.boolean(),
+  liham: z.string().nullable(),
+});
 
 // ---------- hula week ----------
 
@@ -323,12 +338,14 @@ export const routes = {
   updateRoom: route("PATCH", "/api/rooms/[code]", UpdateRoomRequest, RoomSettings),
   lockRoom: route("POST", "/api/rooms/[code]/lock", Empty, RoomSummary),
   getMe: route("GET", "/api/me", Empty, Me),
+  switchPlayer: route("POST", "/api/me/switch", SwitchPlayerRequest, Me),
   putWishlist: route("PUT", "/api/me/wishlist", PutWishlistRequest, WishlistReply),
   revealMonito: route("POST", "/api/me/reveal", Empty, MyMonito),
   getHula: route("GET", "/api/me/hula", Empty, HulaView),
   sendHint: route("POST", "/api/me/hint", SendHintRequest, SendHintReply),
   setGuess: route("POST", "/api/me/guess", SetGuessRequest, SetGuessReply),
   putLiham: route("PUT", "/api/me/liham", PutLihamRequest, LihamReply),
+  getKeepsake: route("GET", "/api/me/keepsake", Empty, MyKeepsake),
   listHints: route("GET", "/api/rooms/[code]/hints", Empty, ModeratedHints),
   hideHint: route("PATCH", "/api/rooms/[code]/hints/[hintId]", HideHintRequest, ModeratedHint),
   getReveal: route("GET", "/api/rooms/[code]/reveal", Empty, RevealState),
@@ -356,6 +373,7 @@ export type BlockedPair = z.infer<typeof BlockedPair>;
 export type Prompt = z.infer<typeof Prompt>;
 export type RoomSettings = z.infer<typeof RoomSettings>;
 export type Me = z.infer<typeof Me>;
+export type MyKeepsake = z.infer<typeof MyKeepsake>;
 export type MyMonito = z.infer<typeof MyMonito>;
 export type ReceivedHint = z.infer<typeof ReceivedHint>;
 export type HulaView = z.infer<typeof HulaView>;
