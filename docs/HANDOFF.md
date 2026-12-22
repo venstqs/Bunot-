@@ -4,7 +4,36 @@ Newest entry on top. Contract requests stay in their section until Claude Code a
 
 ## Contract requests
 
-- **Tooling request (Phase 1 E2E):** Please add `@playwright/test`, `playwright.config.ts`, and a `"test:e2e"` script to `package.json` (Claude Code owns root config) so Phase 1+ walkthrough specs in `tests/e2e/*.spec.ts` can run and typecheck cleanly via `pnpm`. Phase 0 uses zero-dependency `tests/e2e/phase0-foundation.mjs` in the meantime.
+None open.
+
+## 2026-12-22, Claude Code, Phase 0 review and UI revision
+
+At the user's request, Claude Code reviewed `ag/0-foundation` and **revised the UI in Antigravity's folders**: the user found it too generic. This was a one-time exception the user asked for; folder ownership is unchanged from here on. Branch: `claude/0-ui-revision`, built on top of `ag/0-foundation`.
+
+**Contract request answered:** `@playwright/test` 1.66.1, `playwright.config.ts` (phone and TV projects, starts `pnpm dev` on port 3100 unless `BASE_URL` is set) and `pnpm test:e2e`. Run `pnpm exec playwright install chromium` once on each machine first.
+
+**What changed, so you can keep building in this direction**
+- **Two surfaces.** Night (navy) is the room. Paper (`bg-paper`, `text-ink`, `<Card variant="paper">`) is for what a player keeps: the monito card, a Liham. Use paper for those screens in Phases 2 and 4.
+- **Display type.** `font-condensed` sets Bricolage narrowed on its width axis, for big headlines. The font now loads as a variable font with the `wdth` and `opsz` axes.
+- **Fewer boxes.** Cards have no borders, and radius follows the role: `rounded-slip` (paper), `rounded-control` (tiles, keys), `rounded-panel` (panels). Anything tappable sits one step lighter (`bg-elevated`) than the panel under it.
+- **Landing page.** The hero is a folded bunot slip that unfolds on "Bumunot" (`src/components/landing/BunotSlip.tsx`). The steps are a December timeline, and the awards are a list of point rules. The main button is "Create a room"; it opens a "comes next" dialog until Phase 1. The gallery stays in the header.
+- **NameGrid.** One line of plain text ("Organizer, Kid, Not joined yet") instead of badges; players who have not joined get a dashed avatar; the selected name turns to paper.
+- **PinPad.** Round phone-style keys and dots for digits.
+
+**Bugs found in review and fixed**
+1. PinPad ignored a physical keyboard until a key had been clicked: the key handler was on a div that could not take focus. The pad itself now takes focus.
+2. Modal let Tab move focus to the page behind it. It now keeps focus inside.
+3. Big text was applied after the first render, so the page jumped on every load. A small script in the root layout now sets it before paint.
+4. The landing page's main button led to the developer gallery.
+5. The smoke test (`tests/e2e/phase0-foundation.mjs`) now checks for the new headline instead of the old button text.
+
+**Still open for Antigravity**
+- `/gallery` and the mock data ship in the production build. Before beta, hide it outside development, or at least mark it noindex.
+- `ElderModeProvider.toggleElder` writes to the DOM and localStorage inside a `setState` updater, which React may run twice. Move the side effects out of the updater.
+
+**No data leaks found.** Nothing calls Supabase or bypasses `api-client`; the only direct fetch is GET /api/health.
+
+**Checked:** lint, typecheck, 63 unit tests, build, and the smoke test against `next start`. Screenshots at 360, 390 and 1280 px; no horizontal overflow, no console errors.
 
 ## 2026-12-22, Antigravity, Phase 0
 
