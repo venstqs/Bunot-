@@ -581,7 +581,7 @@ export function GalleryShowcase() {
           <Card variant="default" padding="md">
             <CardTitle>Default card</CardTitle>
             <CardDescription className="mt-1">
-              Standard card navy surface (#1B2748) with subtle border.
+              The room&apos;s panel: card navy (#1B2748), no border.
             </CardDescription>
           </Card>
 
@@ -595,14 +595,21 @@ export function GalleryShowcase() {
           <Card variant="highlight" padding="md">
             <CardTitle>Highlight card</CardTitle>
             <CardDescription className="mt-1">
-              Gold-framed spotlight for heroes, reveals, and primary steps.
+              A panel with a thin gold edge, for the step that matters now.
+            </CardDescription>
+          </Card>
+
+          <Card variant="paper" padding="md" className="sm:col-span-2">
+            <CardTitle>Paper card</CardTitle>
+            <CardDescription className="mt-1">
+              Warm paper (#FFF8EC) with navy ink, for what a player keeps: their monito, a Liham.
             </CardDescription>
           </Card>
 
           <Card variant="inset" padding="md">
             <CardTitle>Inset card</CardTitle>
             <CardDescription className="mt-1">
-              Recessed container (#14203D) nested inside another card.
+              A quieter area inside a panel (#16213F).
             </CardDescription>
           </Card>
         </div>

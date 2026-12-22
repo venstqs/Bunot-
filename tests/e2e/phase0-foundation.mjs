@@ -26,8 +26,8 @@ async function run() {
   const homeHtml = await homeRes.text();
   assert.ok(homeHtml.includes("Bunot!"), "Expected landing page to include 'Bunot!'");
   assert.ok(
-    homeHtml.includes("Open Component Gallery"),
-    "Expected landing page to include 'Open Component Gallery'",
+    homeHtml.includes("Bunutan ng pamilya"),
+    "Expected landing page to include the headline",
   );
   assert.ok(
     !homeHtml.includes(SECRET_LIHAM_SNIPPET),

@@ -2,190 +2,133 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { PageShell } from "@/components/layout/PageShell";
 import { useElderMode } from "@/components/providers/ElderModeProvider";
-import {
-  Badge,
-  Button,
-  Card,
-  CardDescription,
-  CardTitle,
-  Modal,
-  buttonClasses,
-} from "@/components/ui";
+import { Button, Modal, buttonClasses } from "@/components/ui";
+import { BunotSlip } from "./BunotSlip";
 
-const STEPS = [
+/** The month, in order. Dates follow a room exchanging on Dec 24 with a 5-day Hula Week. */
+const MONTH = [
   {
-    step: "1",
-    title: "Tap your name & PIN",
-    body: "Open the shared family link, pick your name, and set a 4-digit PIN. No email or password needed.",
+    when: "Early December",
+    title: "Everyone joins",
+    body: "Open the link from the group chat, tap your name and set a 4-digit PIN. Add up to three wishes.",
   },
   {
-    step: "2",
-    title: "Spin the tambiolo",
-    body: "Everyone gets one secret monito in a single fair cycle — no self-draws, blocked pairs, or repeats.",
+    when: "Draw day",
+    title: "The organizer locks the room",
+    body: "Everyone gets one monito, in one big circle. No one draws themselves, and last year's pairs stay apart.",
   },
   {
-    step: "3",
-    title: "Play Hula Week",
-    body: "Each day, send one anonymous true hint to your monito and guess who your Secret Santa is.",
+    when: "Dec 19 to 23",
+    title: "Hula Week",
+    body: "Each day you send your monito one true hint, and guess who your own Santa is.",
   },
   {
-    step: "4",
-    title: "TV Reveal Night",
-    body: "Walk through every final guess, real Santa, and heartfelt Liham on the big screen together.",
+    when: "Dec 24",
+    title: "Reveal Night on the TV",
+    body: "One by one: their last guess, their real Santa, then the Liham their Santa wrote them.",
   },
 ] as const;
 
-const AWARDS = [
+const POINTS = [
   {
-    title: "Best Detective",
-    description: "Nailed the final guess — plus bonus points for every earlier day right.",
+    award: "Best Detective",
+    rule: "10 points for guessing your Santa on the last day, plus 2 for every earlier day you already had it right.",
   },
-  {
-    title: "Ninja Santa",
-    description: "Kept your monito guessing the wrong name all week long.",
-  },
-  {
-    title: "Consistent Santa",
-    description: "Showed up and sent a hint on every single day of Hula Week.",
-  },
+  { award: "Ninja Santa", rule: "3 points for every day your monito guessed someone else." },
+  { award: "Consistent Santa", rule: "5 points for sending a hint every single day." },
 ] as const;
 
 export function LandingContent() {
   const { isElder } = useElderMode();
-  const [phaseModalOpen, setPhaseModalOpen] = useState(false);
+  const [createOpen, setCreateOpen] = useState(false);
 
   return (
-    <PageShell size="standard">
-      <Card variant="highlight" padding="lg" className="text-center sm:text-left">
-        <Badge tone="gold" className="mx-auto sm:mx-0">
-          One link · No app to install
-        </Badge>
-
-        <h1 className="mt-4 font-display text-3xl font-extrabold leading-tight tracking-tight text-warm sm:text-4xl">
-          Family bunutan, without the folded paper.
-        </h1>
-
-        <p className="mt-3 max-w-xl text-base leading-relaxed text-muted">
-          Create a room with your PHP budget and exchange date, share one link in the family
-          group chat, and run everything from the tambiolo draw to Hula Week and Reveal Night in
-          any phone, laptop, or TV browser.
-        </p>
-
-        <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
-          <Link
-            href="/gallery"
-            className={buttonClasses({
-              variant: "primary",
-              size: "lg",
-              fullWidth: true,
-              className: "sm:w-auto sm:px-7",
-            })}
-          >
-            Open Component Gallery
-          </Link>
-
-          {!isElder ? (
-            <Button
-              variant="secondary"
-              size="lg"
-              fullWidth
-              className="sm:w-auto"
-              onClick={() => setPhaseModalOpen(true)}
-            >
-              Preview Create Room (Phase 1)
+    <div className="mx-auto w-full max-w-5xl px-5 sm:px-8">
+      <section className="grid items-center gap-x-12 gap-y-6 pt-10 pb-16 sm:pt-16 md:grid-cols-[1.15fr_1fr] md:pb-24">
+        <div>
+          <h1 className="font-condensed text-[clamp(3.5rem,15vw,6.25rem)] leading-[0.88] font-extrabold tracking-[-0.01em] text-warm">
+            Bunutan ng pamilya, sa isang link.
+          </h1>
+          <p className="mt-6 max-w-[34rem] text-lg leading-relaxed text-muted">
+            Make a room, drop the link in the family group chat, and everyone draws their monito
+            from their own phone. Then a week of hints, and the big reveal on the TV.
+          </p>
+          <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
+            <Button size="lg" onClick={() => setCreateOpen(true)}>
+              Create a room
             </Button>
-          ) : null}
+            <p className="text-sm text-muted">Got a link from family? Just open it.</p>
+          </div>
         </div>
 
-        {isElder ? (
-          <p className="mt-4 text-sm text-[var(--bunot-gold-soft-text)]">
-            Big text mode is on — showing larger text and one main button at a time.
-          </p>
-        ) : null}
-      </Card>
+        {!isElder ? <BunotSlip /> : null}
+      </section>
 
       {!isElder ? (
         <>
-          <section aria-labelledby="how-it-works-heading" className="mt-8">
-            <h2
-              id="how-it-works-heading"
-              className="font-display text-xl font-bold text-warm sm:text-2xl"
-            >
-              How your family plays
+          <section aria-labelledby="month-heading" className="border-t border-border-subtle py-14">
+            <h2 id="month-heading" className="font-condensed text-5xl leading-none font-extrabold">
+              How the month goes
             </h2>
-
-            <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
-              {STEPS.map((item) => (
-                <Card key={item.step} variant="default" padding="md">
-                  <div className="flex items-start gap-3">
-                    <span
-                      aria-hidden="true"
-                      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gold font-display text-sm font-extrabold text-gold-ink tabular-nums"
-                    >
-                      {item.step}
-                    </span>
-                    <div className="min-w-0">
-                      <CardTitle className="text-base">{item.title}</CardTitle>
-                      <CardDescription className="mt-1">{item.body}</CardDescription>
-                    </div>
-                  </div>
-                </Card>
+            <ol className="mt-10 grid gap-x-10 md:grid-cols-4">
+              {MONTH.map((step, i) => (
+                <li
+                  key={step.title}
+                  className="relative border-l-2 border-gold/35 pb-10 pl-6 last:pb-0 md:border-t-2 md:border-l-0 md:pt-6 md:pb-0 md:pl-0"
+                >
+                  <span
+                    aria-hidden="true"
+                    className={`absolute -left-[7px] top-1 h-3 w-3 rounded-full md:-top-[7px] md:left-0 ${
+                      i === MONTH.length - 1 ? "bg-gold" : "bg-ground ring-2 ring-gold"
+                    }`}
+                  />
+                  <p className="text-sm font-semibold text-gold">{step.when}</p>
+                  <h3 className="mt-1 text-xl font-bold leading-snug">{step.title}</h3>
+                  <p className="mt-2 leading-relaxed text-muted">{step.body}</p>
+                </li>
               ))}
-            </div>
+            </ol>
           </section>
 
-          <section aria-labelledby="awards-heading" className="mt-8">
-            <h2
-              id="awards-heading"
-              className="font-display text-xl font-bold text-warm sm:text-2xl"
-            >
-              Reveal Night awards
+          <section aria-labelledby="points-heading" className="border-t border-border-subtle py-14">
+            <h2 id="points-heading" className="font-condensed text-5xl leading-none font-extrabold">
+              Points on Reveal Night
             </h2>
-
-            <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
-              {AWARDS.map((award) => (
-                <Card key={award.title} variant="inset" padding="md">
-                  <Badge tone="gold" size="sm">
-                    Award
-                  </Badge>
-                  <CardTitle className="mt-2.5 text-base">{award.title}</CardTitle>
-                  <CardDescription className="mt-1">{award.description}</CardDescription>
-                </Card>
+            <dl className="mt-8 divide-y divide-border-subtle">
+              {POINTS.map((p) => (
+                <div key={p.award} className="grid gap-1 py-5 sm:grid-cols-[14rem_1fr] sm:gap-8">
+                  <dt className="font-display text-xl font-bold text-warm">{p.award}</dt>
+                  <dd className="max-w-[38rem] leading-relaxed text-muted">{p.rule}</dd>
+                </div>
               ))}
-            </div>
+            </dl>
           </section>
         </>
       ) : null}
 
       <Modal
-        open={phaseModalOpen}
-        onClose={() => setPhaseModalOpen(false)}
-        title="Coming in Phase 1"
-        description="The Create Room wizard, Join Room screen, PIN login, and wishlist editor arrive next in Phase 1."
+        open={createOpen}
+        onClose={() => setCreateOpen(false)}
+        title="Creating a room comes next"
+        description="The steps for making a room arrive in Phase 1. Until then, every piece of the app is on the gallery page."
         footer={
           <>
-            <Button variant="ghost" onClick={() => setPhaseModalOpen(false)}>
+            <Button variant="ghost" onClick={() => setCreateOpen(false)}>
               Close
             </Button>
             <Link
               href="/gallery"
-              onClick={() => setPhaseModalOpen(false)}
+              onClick={() => setCreateOpen(false)}
               className={buttonClasses({ variant: "primary" })}
             >
-              Preview components
+              Open the gallery
             </Link>
           </>
         }
       >
-        <Card variant="inset" padding="sm">
-          <p className="text-sm leading-relaxed text-muted">
-            Phase 0 puts the design tokens, core UI building blocks, and the Dela Cruz family
-            mock room in place so every screen matches from day one.
-          </p>
-        </Card>
+        {null}
       </Modal>
-    </PageShell>
+    </div>
   );
 }
