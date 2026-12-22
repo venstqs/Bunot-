@@ -1,0 +1,8 @@
+*.pdf
+*.docx
+docs
+tests
+.bunot-db
+test-results
+playwright-report
+.env*
