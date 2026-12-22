@@ -5,6 +5,12 @@
   --color-ground: var(--bunot-ground);
   --color-card: var(--bunot-card);
   --color-elevated: var(--bunot-elevated);
+  --color-elevated-hover: var(--bunot-elevated-hover);
+  --color-berry: var(--bunot-berry);
+  --color-berry-hover: var(--bunot-berry-hover);
+  --color-berry-active: var(--bunot-berry-active);
+  --color-on-berry: var(--bunot-on-berry);
+  --color-ink-berry: var(--bunot-ink-berry);
   --color-inset: var(--bunot-inset);
   --color-border-subtle: var(--bunot-border-subtle);
   --color-border-strong: var(--bunot-border-strong);

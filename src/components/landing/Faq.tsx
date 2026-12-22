@@ -13,7 +13,7 @@ const QUESTIONS = [
   },
   {
     q: "Can the organizer see who got whom?",
-    a: "No. The organizer runs the room but sees only their own monito, like everyone else.",
+    a: "No. The organizer runs the room but only sees the person they drew, like everyone else.",
   },
   {
     q: "Some of us shouldn't draw each other.",
@@ -21,15 +21,15 @@ const QUESTIONS = [
   },
   {
     q: "How many people can play?",
-    a: "From 3 to 80 in one room: enough for the whole angkan.",
+    a: "From 3 to 80 in one room: enough for the whole extended family.",
   },
   {
     q: "Can the kids join?",
-    a: "Yes. Add them as players and mark them as kids. Big text mode helps Lolo and Lola read along.",
+    a: "Yes. Add them as players and mark them as kids. Big text mode helps grandparents read along.",
   },
   {
     q: "What happens to our room after Christmas?",
-    a: "The room and everything in it, including wishes, hints and Liham, is deleted 60 days after the exchange.",
+    a: "The room and everything in it, including wishes, hints and letters, is deleted 60 days after the exchange.",
   },
 ] as const;
 
@@ -42,7 +42,7 @@ export function Faq() {
             {q}
             <span
               aria-hidden="true"
-              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-card text-xl leading-none text-gold transition-transform duration-150 group-open:rotate-45"
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-card text-xl leading-none text-berry transition-transform duration-150 group-open:rotate-45"
             >
               +
             </span>

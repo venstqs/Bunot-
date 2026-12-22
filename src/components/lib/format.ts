@@ -49,7 +49,7 @@ export const ROOM_STATUS_LABEL: Record<RoomStatus, string> = {
   setup: "Setting up",
   joining: "Joining open",
   drawn: "Monito drawn",
-  hula: "Hula Week",
+  hula: "Guessing Week",
   reveal: "Reveal Night",
   done: "Finished",
 };

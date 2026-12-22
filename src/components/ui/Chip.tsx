@@ -27,9 +27,9 @@ export function Chip({
         "focus-visible:outline-2 focus-visible:outline-gold focus-visible:outline-offset-2",
         "disabled:opacity-55 disabled:cursor-not-allowed",
         selected
-          ? "bg-gold text-gold-ink font-semibold"
-          : "bg-elevated text-warm hover:bg-[#2c3d6c] font-medium",
-        locked && selected && "ring-2 ring-gold/40 ring-offset-2 ring-offset-ground",
+          ? "bg-berry text-on-berry font-semibold"
+          : "bg-elevated text-warm hover:bg-elevated-hover font-medium",
+        locked && selected && "ring-2 ring-berry/50 ring-offset-2 ring-offset-ground",
         className,
       )}
       {...props}

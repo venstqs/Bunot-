@@ -41,7 +41,7 @@ function Key(props: {
         keyBase,
         props.quiet
           ? "text-sm font-semibold text-muted hover:text-warm"
-          : "bg-elevated font-display text-2xl font-bold tabular-nums text-warm hover:bg-[#2c3d6c] active:bg-gold active:text-gold-ink",
+          : "bg-elevated font-display text-2xl font-bold tabular-nums text-warm hover:bg-elevated-hover active:bg-berry active:text-on-berry",
       )}
     >
       {props.children}

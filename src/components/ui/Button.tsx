@@ -6,9 +6,9 @@ export type ButtonSize = "md" | "lg" | "icon";
 
 const variantStyles: Record<ButtonVariant, string> = {
   primary:
-    "bg-gold text-gold-ink hover:bg-gold-hover active:bg-gold-active font-semibold shadow-[0_3px_0_var(--bunot-gold-active)] active:translate-y-[2px] active:shadow-[0_1px_0_var(--bunot-gold-active)]",
+    "bg-berry text-on-berry hover:bg-berry-hover font-semibold shadow-[0_3px_0_var(--bunot-berry-active)] active:translate-y-[2px] active:shadow-[0_1px_0_var(--bunot-berry-active)]",
   secondary:
-    "bg-elevated text-warm hover:bg-[#2c3d6c] font-semibold",
+    "bg-elevated text-warm hover:bg-elevated-hover font-semibold",
   ghost: "bg-transparent text-muted hover:text-warm hover:bg-card font-medium",
   danger:
     "bg-[var(--bunot-danger-solid)] text-warm hover:bg-[var(--bunot-danger-solid-hover)] font-semibold",

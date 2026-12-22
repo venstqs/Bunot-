@@ -9,7 +9,7 @@ import { Faq } from "./Faq";
 import { HulaPreview } from "./HulaPreview";
 import { TvPreview } from "./TvPreview";
 
-/** The month, in order. Dates follow a room exchanging on Dec 24 with a 5-day Hula Week. */
+/** The month, in order. Dates follow a room exchanging on Dec 24 with a 5-day Guessing Week. */
 const MONTH = [
   {
     when: "Early December",
@@ -19,32 +19,32 @@ const MONTH = [
   {
     when: "Draw day",
     title: "The organizer locks the room",
-    body: "Everyone gets one monito, in one big circle. No one draws themselves, and last year's pairs stay apart.",
+    body: "Everyone gets one person to give to, in one big circle. No one draws themselves, and last year's pairs stay apart.",
   },
   {
     when: "Dec 19 to 23",
-    title: "Hula Week",
-    body: "Each day you send your monito one true hint, and guess who your own Santa is.",
+    title: "Guessing Week",
+    body: "Each day you send the person you drew one true hint, and guess who your own Santa is.",
   },
   {
     when: "Dec 24",
     title: "Reveal Night on the TV",
-    body: "One by one: their last guess, their real Santa, then the Liham their Santa wrote them.",
+    body: "One by one: their last guess, their real Santa, then the letter their Santa wrote them.",
   },
 ] as const;
 
 const SECRETS = [
-  { what: "Your monito", until: "Only you ever see who you drew. Not the organizer, not the person next to you." },
+  { what: "Who you drew", until: "Only you ever see it. Not the organizer, not the person next to you." },
   { what: "Who sent a hint", until: "Hints arrive with the day, never a name." },
   { what: "Everyone's guesses", until: "Sealed until Reveal Night, so no one can play off anyone else." },
-  { what: "Each Liham", until: "Sealed until its own moment on the TV." },
+  { what: "Each letter", until: "Sealed until its own moment on the TV." },
 ] as const;
 
 const FAMILY = [
-  { title: "Any phone, even Lola's", body: "It runs in the browser on old Androids, iPhones, laptops and smart TVs." },
+  { title: "Any phone, even Grandma's", body: "It runs in the browser on old Androids, iPhones, laptops and smart TVs." },
   { title: "Big text with one tap", body: "Bigger words and one button per screen, for anyone who needs it." },
   { title: "No accounts", body: "No email, no password, no sign-up. A name and a 4‑digit PIN." },
-  { title: "Your budget, in pesos", body: "Set it once, and everyone sees it next to their monito's wishes." },
+  { title: "Your budget, in pesos", body: "Set it once, and everyone sees it right next to their person's wishes." },
 ] as const;
 
 const POINTS = [
@@ -52,7 +52,7 @@ const POINTS = [
     award: "Best Detective",
     rule: "10 points for guessing your Santa on the last day, plus 2 for every earlier day you already had it right.",
   },
-  { award: "Ninja Santa", rule: "3 points for every day your monito guessed someone else." },
+  { award: "Ninja Santa", rule: "3 points for every day the person you drew guessed someone else." },
   { award: "Consistent Santa", rule: "5 points for sending a hint every single day." },
 ] as const;
 
@@ -82,11 +82,11 @@ export function LandingContent() {
       <section className="grid items-center gap-x-12 gap-y-6 pt-10 pb-16 sm:pt-16 md:grid-cols-[1.15fr_1fr] md:pb-24">
         <div>
           <h1 className="font-condensed text-[clamp(3.5rem,15vw,6.25rem)] leading-[0.88] font-extrabold tracking-[-0.01em] text-warm">
-            Bunutan ng pamilya, sa isang link.
+            Secret Santa for the whole family, from one link.
           </h1>
           <p className="mt-6 max-w-[34rem] text-lg leading-relaxed text-muted">
-            Make a room, drop the link in the family group chat, and everyone draws their monito
-            from their own phone. Then a week of hints, and the big reveal on the TV.
+            Make a room, drop the link in the family group chat, and everyone draws a name from
+            their own phone. Then a week of hints, and the big reveal on the TV.
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
             {create}
@@ -99,7 +99,7 @@ export function LandingContent() {
 
       {!isElder ? (
         <>
-          <Section id="month-heading" title="How the month goes">
+          <Section id="month-heading" title="How December goes">
             <ol className="mt-10 grid gap-x-10 md:grid-cols-4">
               {MONTH.map((step, i) => (
                 <li
@@ -109,7 +109,7 @@ export function LandingContent() {
                   <span
                     aria-hidden="true"
                     className={`absolute -left-[7px] top-1 h-3 w-3 rounded-full md:-top-[7px] md:left-0 ${
-                      i === MONTH.length - 1 ? "bg-gold" : "bg-ground ring-2 ring-gold"
+                      i === MONTH.length - 1 ? "bg-berry ring-4 ring-berry/30" : "bg-ground ring-2 ring-gold"
                     }`}
                   />
                   <p className="text-sm font-semibold text-gold">{step.when}</p>
@@ -126,15 +126,14 @@ export function LandingContent() {
           >
             <div>
               <h2 id="hula-heading" className="font-condensed text-[clamp(2.75rem,9vw,4rem)] leading-[0.95] font-extrabold">
-                Isang hint, isang hula, araw-araw.
+                One hint and one guess, every day.
               </h2>
               <p className="mt-4 max-w-[30rem] text-lg leading-relaxed text-muted">
                 Every morning your Santa sends one true hint, answering a prompt like &ldquo;Describe yourself
-                as a merienda.&rdquo; You pick who you think it is. Change your mind tomorrow.
+                as a snack.&rdquo; You pick who you think it is. Change your mind tomorrow.
               </p>
               <p className="mt-4 max-w-[30rem] leading-relaxed text-muted">
-                Prompts come in English and Taglish, and the organizer can hide a hint that gives too much
-                away.
+                The organizer can hide a hint that gives too much away.
               </p>
             </div>
             <HulaPreview />
@@ -142,8 +141,8 @@ export function LandingContent() {
 
           <Section
             id="reveal-heading"
-            title="Reveal Night, sa TV"
-            intro="Put the room on the TV and run it from the organizer's phone. Each person gets their moment: the guess, the real Santa, then the Liham their Santa wrote them."
+            title="Reveal Night, on the TV"
+            intro="Put the room on the TV and run it from the organizer's phone. Each person gets their moment: the guess, the real Santa, then the letter their Santa wrote them."
           >
             <div className="mt-12">
               <TvPreview />
@@ -156,16 +155,16 @@ export function LandingContent() {
           >
             <div>
               <h2 id="secret-heading" className="font-condensed text-[clamp(3.25rem,12vw,5.5rem)] leading-[0.9] font-extrabold">
-                Walang silipan.
+                No peeking.
               </h2>
               <p className="mt-4 max-w-[26rem] text-lg leading-relaxed text-muted">
-                No peeking, not even for the organizer. Each secret stays sealed until its moment.
+                Not even the organizer. Each secret stays sealed until its moment.
               </p>
             </div>
             <dl className="space-y-7">
               {SECRETS.map((s) => (
                 <div key={s.what} className="grid grid-cols-[auto_1fr] gap-x-4">
-                  <span aria-hidden="true" className="mt-1.5 h-4 w-3 rounded-[3px] bg-gold" />
+                  <span aria-hidden="true" className="mt-1.5 h-3.5 w-3.5 rounded-full bg-berry ring-4 ring-berry/25" />
                   <div>
                     <dt className="font-display text-xl font-bold">{s.what}</dt>
                     <dd className="mt-1 leading-relaxed text-muted">{s.until}</dd>
@@ -175,7 +174,7 @@ export function LandingContent() {
             </dl>
           </section>
 
-          <Section id="family-heading" title="Para sa buong pamilya">
+          <Section id="family-heading" title="Made for the whole family">
             <div className="mt-10 grid gap-x-12 gap-y-8 sm:grid-cols-2">
               {FAMILY.map((f) => (
                 <div key={f.title}>
@@ -197,7 +196,7 @@ export function LandingContent() {
             </dl>
           </Section>
 
-          <Section id="faq-heading" title="Mga tanong">
+          <Section id="faq-heading" title="Questions">
             <div className="mt-8">
               <Faq />
             </div>
@@ -205,7 +204,7 @@ export function LandingContent() {
 
           <section className="border-t border-border-subtle py-20 text-center sm:py-28">
             <h2 className="font-condensed text-[clamp(3.25rem,13vw,6rem)] leading-[0.9] font-extrabold">
-              Handa na ang tambiolo.
+              Ready when your family is.
             </h2>
             <p className="mx-auto mt-4 max-w-[28rem] text-lg leading-relaxed text-muted">
               A room name, a budget, the exchange date and everyone&apos;s names. That&apos;s all you need.

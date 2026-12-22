@@ -56,7 +56,7 @@ export function NameGrid({
               "flex min-h-[64px] w-full min-w-0 items-center gap-3 rounded-control p-3 text-left transition-colors duration-100 cursor-pointer",
               "focus-visible:outline-2 focus-visible:outline-gold focus-visible:outline-offset-2",
               "disabled:opacity-50 disabled:cursor-not-allowed",
-              isSelected ? "bg-paper text-ink" : "bg-elevated text-warm hover:bg-[#2c3d6c]",
+              isSelected ? "bg-paper text-ink" : "bg-elevated text-warm hover:bg-elevated-hover",
             )}
           >
             <span

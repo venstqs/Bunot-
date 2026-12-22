@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 
 const BASE_URL = (process.env.BASE_URL ?? "http://localhost:3000").replace(/\/$/, "");
-const SECRET_LIHAM_SNIPPET = "Salamat sa lahat ng tulong mo";
+const SECRET_LIHAM_SNIPPET = "Thank you for everything you did for the family";
 
 async function run() {
   // 1. /api/health returns contract version header and payload
@@ -26,7 +26,7 @@ async function run() {
   const homeHtml = await homeRes.text();
   assert.ok(homeHtml.includes("Bunot!"), "Expected landing page to include 'Bunot!'");
   assert.ok(
-    homeHtml.includes("Bunutan ng pamilya"),
+    homeHtml.includes("Secret Santa for the whole family"),
     "Expected landing page to include the headline",
   );
   assert.ok(

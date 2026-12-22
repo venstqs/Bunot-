@@ -22,11 +22,11 @@ const inter = Inter({
 
 export const metadata: Metadata = {
   title: {
-    default: "Bunot! Family bunutan from one link",
+    default: "Bunot! Family Secret Santa from one link",
     template: "%s · Bunot!",
   },
   description:
-    "Run your family's bunutan from one shared link: pick your name, draw your monito, trade hints all week and reveal it all on the TV.",
+    "Run your family's Secret Santa from one shared link: pick your name, draw who you're giving to, trade hints all week and reveal it all on the TV.",
   icons: {
     icon: "/icon.svg",
   },
@@ -35,7 +35,7 @@ export const metadata: Metadata = {
 const elderModeScript = `try{document.documentElement.dataset.elder=localStorage.getItem("bunot:elder-mode")==="true"?"true":"false"}catch(e){}`;
 
 export const viewport: Viewport = {
-  themeColor: "#101A33",
+  themeColor: "#0E2619",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

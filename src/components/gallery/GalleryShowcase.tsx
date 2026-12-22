@@ -38,19 +38,20 @@ import {
 const ROOM_STATUSES: RoomStatus[] = ["setup", "joining", "drawn", "hula", "reveal", "done"];
 
 const SWATCHES = [
-  { name: "Ground navy", hex: "#101A33", className: "bg-ground border border-border-strong" },
-  { name: "Card navy", hex: "#1B2748", className: "bg-card border border-border-strong" },
-  { name: "Elevated navy", hex: "#24335C", className: "bg-elevated border border-border-strong" },
-  { name: "Gold accent", hex: "#F4B740", className: "bg-gold border border-gold" },
-  { name: "Warm white", hex: "#FFF8EC", className: "bg-warm border border-border-subtle" },
-  { name: "Muted text", hex: "#C9D0E6", className: "bg-muted border border-border-subtle" },
+  { name: "Evergreen ground", hex: "#0E2619", className: "bg-ground border border-border-strong" },
+  { name: "Evergreen panel", hex: "#163625", className: "bg-card border border-border-strong" },
+  { name: "Raised green", hex: "#1F4732", className: "bg-elevated border border-border-strong" },
+  { name: "Cranberry", hex: "#D42F3F", className: "bg-berry border border-berry" },
+  { name: "Star gold", hex: "#F2C14E", className: "bg-gold border border-gold" },
+  { name: "Snow", hex: "#FBF7EF", className: "bg-warm border border-border-subtle" },
+  { name: "Sage text", hex: "#B8CCBE", className: "bg-muted border border-border-subtle" },
 ] as const;
 
 const SAMPLE_GUESS_CANDIDATES = [
-  "Tita Baby",
-  "Lolo Ben",
-  "Ate Joy",
-  "Tita Luz",
+  "Aunt Baby",
+  "Grandpa Ben",
+  "Joy",
+  "Aunt Luz",
   "Paolo",
 ] as const;
 
@@ -64,7 +65,7 @@ const SAMPLE_WISHES: Wish[] = [
   {
     position: 2,
     title: "Coffee beans",
-    note: "Barako, please",
+    note: "Strong roast, please",
     url: null,
   },
 ];
@@ -96,7 +97,7 @@ export function GalleryShowcase() {
   const [selectedPlayerId, setSelectedPlayerId] = useState<string | null>(null);
 
   // Section 4: Guess chip demo
-  const [selectedGuess, setSelectedGuess] = useState<string>("Tita Baby");
+  const [selectedGuess, setSelectedGuess] = useState<string>("Aunt Baby");
   const [guessLocked, setGuessLocked] = useState(false);
 
   // Section 6: Live mock PIN pad demo
@@ -105,7 +106,7 @@ export function GalleryShowcase() {
   const [pinError, setPinError] = useState<string | null>(null);
   const [pinSuccess, setPinSuccess] = useState<string | null>(null);
   const [pinBusy, setPinBusy] = useState(false);
-  const titaBabyId = useMemo(() => mockPlayerId("Tita Baby"), []);
+  const organizerId = useMemo(() => mockPlayerId("Aunt Baby"), []);
 
   // Section 8: Editable wishlist feedback
   const [wishActionMessage, setWishActionMessage] = useState<string | null>(null);
@@ -145,7 +146,7 @@ export function GalleryShowcase() {
   useEffect(() => {
     let active = true;
     const asPlayer =
-      roomStatus === "hula" ? mockPlayerId("Kuya Mark") : mockPlayerId("Tita Baby");
+      roomStatus === "hula" ? mockPlayerId("Mark") : mockPlayerId("Aunt Baby");
     const client = createMockClient({ status: roomStatus, as: asPlayer });
 
     Promise.all([
@@ -176,7 +177,7 @@ export function GalleryShowcase() {
     setPinSuccess(null);
     try {
       const me = await pinClientRef.current.login(mockRoom.code, {
-        playerId: titaBabyId,
+        playerId: organizerId,
         pin,
       });
       setPinSuccess(`PIN accepted! Signed in as ${me.player.displayName}.`);
@@ -255,8 +256,8 @@ export function GalleryShowcase() {
             1. Live mock room (all 6 statuses)
           </h2>
           <p className="mt-1 text-sm text-muted">
-            Powered by <code>createMockClient</code> in a Client Component. No secret monito,
-            hint giver, or Liham text is displayed.
+            Powered by <code>createMockClient</code> in a Client Component. No secret giftee,
+            hint giver, or letter text is displayed.
           </p>
         </div>
 
@@ -307,7 +308,7 @@ export function GalleryShowcase() {
               <Card variant="inset" padding="sm" className="space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="font-display text-sm font-bold text-warm">
-                    Hula Week preview ({snapshot.me.player.displayName})
+                    Guessing Week preview ({snapshot.me.player.displayName})
                   </span>
                   <Badge tone="info">
                     Day {snapshot.hula.day} of {snapshot.hula.totalDays}
@@ -317,11 +318,10 @@ export function GalleryShowcase() {
                   variant="steps"
                   value={snapshot.hula.day}
                   max={snapshot.hula.totalDays}
-                  label="Hula Week progress"
+                  label="Guessing Week progress"
                   valueLabel={`Day ${snapshot.hula.day}/${snapshot.hula.totalDays}`}
                 />
                 <p className="text-sm text-warm">{snapshot.hula.prompt.textEn}</p>
-                <p className="text-sm italic text-muted">{snapshot.hula.prompt.textTl}</p>
                 <div className="space-y-2 pt-1">
                   <p className="text-xs font-semibold uppercase tracking-wide text-muted">
                     Anonymous hints received (no giver shown)
@@ -363,7 +363,7 @@ export function GalleryShowcase() {
                   </strong>
                 </p>
                 <p className="text-xs text-muted">
-                  Santa and Liham fields are absent from this step payload so they cannot leak.
+                  Santa and letter fields are absent from this step payload so they cannot leak.
                 </p>
               </Card>
             ) : null}
@@ -581,14 +581,14 @@ export function GalleryShowcase() {
           <Card variant="default" padding="md">
             <CardTitle>Default card</CardTitle>
             <CardDescription className="mt-1">
-              The room&apos;s panel: card navy (#1B2748), no border.
+              The room&apos;s panel: evergreen (#163625), no border.
             </CardDescription>
           </Card>
 
           <Card variant="elevated" padding="md">
             <CardTitle>Elevated card</CardTitle>
             <CardDescription className="mt-1">
-              Higher surface (#24335C) for active selections and panels.
+              Higher surface (#1F4732) for active selections and panels.
             </CardDescription>
           </Card>
 
@@ -602,14 +602,14 @@ export function GalleryShowcase() {
           <Card variant="paper" padding="md" className="sm:col-span-2">
             <CardTitle>Paper card</CardTitle>
             <CardDescription className="mt-1">
-              Warm paper (#FFF8EC) with navy ink, for what a player keeps: their monito, a Liham.
+              Snow paper (#FBF7EF) with evergreen ink, for what a player keeps: their giftee, a letter.
             </CardDescription>
           </Card>
 
           <Card variant="inset" padding="md">
             <CardTitle>Inset card</CardTitle>
             <CardDescription className="mt-1">
-              A quieter area inside a panel (#16213F).
+              A quieter area inside a panel (#12301F).
             </CardDescription>
           </Card>
         </div>
@@ -631,7 +631,7 @@ export function GalleryShowcase() {
             onComplete={handlePinComplete}
             loading={pinBusy}
             error={pinError}
-            label="Test Tita Baby's PIN"
+            label="Test Aunt Baby's PIN"
             helperText={`Hint: mock PIN is ${MOCK_PIN}. Try a wrong PIN to see attempts left (locks after ${LIMITS.pinAttempts}).`}
           />
 
@@ -670,7 +670,7 @@ export function GalleryShowcase() {
               {wishActionMessage}
             </p>
           ) : null}
-          <WishlistEmpty playerName="Tito Rey" />
+          <WishlistEmpty playerName="Uncle Rey" />
         </Card>
       </section>
 
@@ -691,7 +691,7 @@ export function GalleryShowcase() {
             variant="steps"
             value={3}
             max={5}
-            label="Hula Week"
+            label="Guessing Week"
             valueLabel="Day 3 of 5"
           />
         </Card>

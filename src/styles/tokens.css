@@ -1,65 +1,72 @@
 /*
- * Bunot! design tokens.
- * Two surfaces: night (navy, the room) and paper (warm white, the things worth keeping:
- * the bunot slip, a monito card, a Liham). Gold is for the one thing to tap.
+ * Bunot! design tokens: Christmas.
+ * Evergreen is the room. Snow paper is for the things worth keeping (the slip, a giftee card,
+ * a letter). Cranberry red is the one thing to tap. Gold is the star: highlights, never buttons.
  */
 
 :root {
-  /* Night */
-  --bunot-ground: #101a33;
-  --bunot-card: #1b2748;
-  --bunot-elevated: #24335c;
-  --bunot-inset: #16213f;
-  --bunot-overlay: rgba(8, 14, 30, 0.82);
+  /* Evergreen */
+  --bunot-ground: #0e2619;
+  --bunot-card: #163625;
+  --bunot-elevated: #1f4732;
+  --bunot-elevated-hover: #285a40;
+  --bunot-inset: #12301f;
+  --bunot-overlay: rgba(5, 16, 10, 0.82);
 
-  /* Lines: used only where they separate something */
-  --bunot-border-subtle: #2a3963;
-  --bunot-border-strong: #465b96;
-  --bunot-border-gold: rgba(244, 183, 64, 0.5);
+  /* Lines: only where they separate something */
+  --bunot-border-subtle: #2a5139;
+  --bunot-border-strong: #3f6e52;
+  --bunot-border-gold: rgba(242, 193, 78, 0.5);
 
-  /* Gold */
-  --bunot-gold: #f4b740;
-  --bunot-gold-hover: #f7c65e;
-  --bunot-gold-active: #e0a226;
-  --bunot-gold-ink: #101a33; /* 9.5:1 on gold */
-  --bunot-gold-soft: #2e2818;
-  --bunot-gold-soft-text: #fde29b;
+  /* Cranberry: primary actions */
+  --bunot-berry: #d42f3f;
+  --bunot-berry-hover: #e04452;
+  --bunot-berry-active: #a82230;
+  --bunot-on-berry: #ffffff; /* 6.7:1 on berry */
 
-  /* Text on night */
-  --bunot-warm: #fff8ec; /* 16.5:1 on ground */
-  --bunot-muted: #c9d0e6; /* 11.2:1 on ground */
+  /* Gold: the star */
+  --bunot-gold: #f2c14e;
+  --bunot-gold-hover: #f6cf6e;
+  --bunot-gold-active: #dcaa36;
+  --bunot-gold-ink: #0e2619; /* 10:1 on gold */
+  --bunot-gold-soft: #2f3a1c;
+  --bunot-gold-soft-text: #f7dc8c;
 
-  /* Paper */
-  --bunot-paper: #fff8ec;
-  --bunot-paper-shade: #f1e6d2;
-  --bunot-ink: #101a33; /* 16.5:1 on paper */
-  --bunot-ink-soft: #46506b; /* 7.6:1 on paper */
+  /* Text on evergreen */
+  --bunot-warm: #fbf7ef; /* snow, 16.9:1 on ground */
+  --bunot-muted: #b8ccbe; /* sage, 9.5:1 on ground, 7.8:1 on card */
+
+  /* Snow paper */
+  --bunot-paper: #fbf7ef;
+  --bunot-paper-shade: #ebe2d1;
+  --bunot-ink: #0e2619; /* 16.9:1 on paper */
+  --bunot-ink-soft: #4a5e52; /* 6.6:1 on paper */
+  --bunot-ink-berry: #a82230; /* 6.6:1 on paper */
 
   /* Status (each at least 4.5:1 on its own background) */
-  --bunot-success-bg: #14362c;
-  --bunot-success-text: #6ee7b7;
-  --bunot-success-border: #2e6f56;
+  --bunot-success-bg: #1d4a33;
+  --bunot-success-text: #a7f0c1;
+  --bunot-success-border: #2f6b4a;
 
-  --bunot-danger-solid: #c83e56;
-  --bunot-danger-solid-hover: #b03249;
-  --bunot-danger-bg: #3d1a27;
-  --bunot-danger-text: #fda4af;
-  --bunot-danger-border: #8c3349;
+  --bunot-danger-solid: #8e1b2b; /* deeper than berry, so errors never look like the main button */
+  --bunot-danger-solid-hover: #7a1724;
+  --bunot-danger-bg: #3a1418;
+  --bunot-danger-text: #ffa8a8;
+  --bunot-danger-border: #7a2a33;
 
-  --bunot-info-bg: #16304d;
-  --bunot-info-text: #7dd3fc;
-  --bunot-info-border: #2a5685;
+  --bunot-info-bg: #1c3a4a;
+  --bunot-info-text: #bfe3f7;
+  --bunot-info-border: #2f5a70;
 
-  /* Radius by role, not one size everywhere */
-  --bunot-radius-slip: 6px; /* paper */
-  --bunot-radius-control: 14px; /* keys, inputs, tiles */
-  --bunot-radius-panel: 22px; /* night panels */
+  /* Radius by role */
+  --bunot-radius-slip: 6px;
+  --bunot-radius-control: 14px;
+  --bunot-radius-panel: 22px;
 
   --bunot-touch-min: 44px;
   --bunot-font-size-base: 16px;
 }
 
-/* Elder Mode: larger text and touch targets everywhere */
 html[data-elder="true"] {
   --bunot-font-size-base: 19.5px;
   --bunot-touch-min: 52px;
