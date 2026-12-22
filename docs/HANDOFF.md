@@ -16,6 +16,8 @@ The user asked for everything at once ("do it all now, ship via Vercel"), so thi
 - Rate limits, security headers, daily job with 60-day deletion.
 - `pnpm dev` works with no setup: it uses an in-process Postgres in `.bunot-db/`. Delete that folder to start over.
 
+- Live at https://bunot-seven.vercel.app from branch `claude/1-full-product`. The browser walkthrough, realtime pings and the daily job were checked there. Deploys are manual: `vercel deploy --prod`.
+
 **Decided**
 - A grown-up can play for a kid from their own phone, or a kid can have a PIN; the organizer picks per kid.
 - Rooms link across years through a private link the organizer copies after Reveal Night.

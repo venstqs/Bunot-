@@ -9,6 +9,8 @@
 Draw names from your own phone, trade hints for a week,<br>
 then find out who your Santa was, live on the TV.
 
+### [▶ Play it: bunot-seven.vercel.app](https://bunot-seven.vercel.app)
+
 ![Next.js 16](https://img.shields.io/badge/Next.js-16-0E2619?logo=nextdotjs)
 ![TypeScript strict](https://img.shields.io/badge/TypeScript-strict-1F4732?logo=typescript&logoColor=white)
 ![Postgres on Supabase](https://img.shields.io/badge/Postgres-Supabase-D42F3F?logo=supabase&logoColor=white)
