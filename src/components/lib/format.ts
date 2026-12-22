@@ -1,0 +1,55 @@
+import type { RoomStatus } from "@/lib/contract";
+
+const MONTHS = [
+  "Jan",
+  "Feb",
+  "Mar",
+  "Apr",
+  "May",
+  "Jun",
+  "Jul",
+  "Aug",
+  "Sep",
+  "Oct",
+  "Nov",
+  "Dec",
+] as const;
+
+export function formatPhp(amount: number): string {
+  return `₱${new Intl.NumberFormat("en-PH").format(amount)}`;
+}
+
+/**
+ * Formats a calendar date ("YYYY-MM-DD") without passing it through `new Date()`,
+ * preventing timezone shifts across regions.
+ */
+export function formatLocalDate(localDate: string): string {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(localDate.trim());
+  if (!match) return localDate;
+  const year = Number(match[1]);
+  const monthIndex = Number(match[2]) - 1;
+  const day = Number(match[3]);
+  const month = MONTHS[monthIndex];
+  if (!month || day < 1 || day > 31) return localDate;
+  return `${month} ${day}, ${year}`;
+}
+
+/** Returns up to 2 uppercase initials; treats hyphens as word breaks cleanly. */
+export function getInitials(displayName: string): string {
+  const parts = displayName
+    .trim()
+    .split(/[\s-]+/)
+    .filter(Boolean);
+  if (parts.length === 0) return "?";
+  if (parts.length === 1) return parts[0]!.slice(0, 2).toUpperCase();
+  return `${parts[0]![0] ?? ""}${parts[parts.length - 1]![0] ?? ""}`.toUpperCase();
+}
+
+export const ROOM_STATUS_LABEL: Record<RoomStatus, string> = {
+  setup: "Setting up",
+  joining: "Joining open",
+  drawn: "Monito drawn",
+  hula: "Hula Week",
+  reveal: "Reveal Night",
+  done: "Finished",
+};

@@ -1,0 +1,76 @@
+@import "tailwindcss";
+@import "./tokens.css";
+
+@theme inline {
+  --color-ground: var(--bunot-ground);
+  --color-card: var(--bunot-card);
+  --color-elevated: var(--bunot-elevated);
+  --color-inset: var(--bunot-inset);
+  --color-border-subtle: var(--bunot-border-subtle);
+  --color-border-strong: var(--bunot-border-strong);
+  --color-gold: var(--bunot-gold);
+  --color-gold-hover: var(--bunot-gold-hover);
+  --color-gold-active: var(--bunot-gold-active);
+  --color-gold-ink: var(--bunot-gold-ink);
+  --color-warm: var(--bunot-warm);
+  --color-muted: var(--bunot-muted);
+  --font-display: var(--font-bricolage), "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-inter), "Inter", ui-sans-serif, system-ui, sans-serif;
+}
+
+html {
+  background-color: var(--bunot-ground);
+  color: var(--bunot-warm);
+  color-scheme: dark;
+}
+
+body {
+  font-family: var(--font-sans);
+  background-color: var(--bunot-ground);
+  color: var(--bunot-warm);
+  min-height: 100dvh;
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-display);
+}
+
+:focus-visible {
+  outline: 2px solid var(--bunot-gold);
+  outline-offset: 2px;
+}
+
+@keyframes bunot-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(-6px);
+  }
+  40% {
+    transform: translateX(6px);
+  }
+  60% {
+    transform: translateX(-4px);
+  }
+  80% {
+    transform: translateX(4px);
+  }
+}
+
+@keyframes bunot-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

@@ -1,0 +1,69 @@
+/* Bunot! design tokens — deep navy ground, card navy, warm gold accent */
+
+:root {
+  /* Ground & surfaces */
+  --bunot-ground: #101A33;
+  --bunot-card: #1B2748;
+  --bunot-elevated: #24335C;
+  --bunot-inset: #14203D;
+  --bunot-overlay: rgba(8, 14, 30, 0.82);
+
+  /* Borders */
+  --bunot-border-subtle: #2E3E6B;
+  --bunot-border-strong: #465B96;
+  --bunot-border-gold: rgba(244, 183, 64, 0.55);
+
+  /* Brand accent (gold) */
+  --bunot-gold: #F4B740;
+  --bunot-gold-hover: #F7C65E;
+  --bunot-gold-active: #E0A226;
+  --bunot-gold-ink: #101A33; /* ~9.5:1 contrast on #F4B740 */
+  --bunot-gold-soft: #332919;
+  --bunot-gold-soft-text: #FDE29B;
+
+  /* Text */
+  --bunot-warm: #FFF8EC; /* ~16.5:1 on ground, ~13.7:1 on card */
+  --bunot-muted: #C9D0E6; /* ~11.2:1 on ground, ~9.3:1 on card */
+
+  /* Semantic status (all >= 4.5:1 contrast) */
+  --bunot-success-bg: #14362C;
+  --bunot-success-text: #6EE7B7;
+  --bunot-success-border: #2E6F56;
+
+  --bunot-danger-solid: #C83E56;
+  --bunot-danger-solid-hover: #B03249;
+  --bunot-danger-bg: #3D1A27;
+  --bunot-danger-text: #FDA4AF;
+  --bunot-danger-border: #8C3349;
+
+  --bunot-info-bg: #16304D;
+  --bunot-info-text: #7DD3FC;
+  --bunot-info-border: #2A5685;
+
+  /* Touch target & type scale */
+  --bunot-touch-min: 44px;
+  --bunot-font-size-base: 16px;
+}
+
+/* Elder Mode: raises text size and touch targets across the app */
+html[data-elder="true"] {
+  --bunot-font-size-base: 19.5px;
+  --bunot-touch-min: 52px;
+  font-size: 120%;
+}
+
+html[data-elder="true"] body {
+  line-height: 1.6;
+}
+
+/* Reduced motion: respect user preference everywhere */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
