@@ -67,18 +67,24 @@ export function useRoom(code: string) {
   const [view, setView] = useState<RoomView>({ state: "loading" });
   /** Goes up on every refresh, so parts of the screen know to refetch their own data. */
   const [version, setVersion] = useState(0);
+  const latest = useRef(0);
 
   const refresh = useCallback(async () => {
+    // A slow reply must not replace something newer, like a sign-in that finished meanwhile.
+    const mine = ++latest.current;
     try {
       const me = await api.getMe().catch((error: unknown) => {
         if (error instanceof ApiRequestError && error.code === "unauthorized") return null;
         throw error;
       });
       // This phone may be logged in to another family's room.
-      if (me?.room.code === code) setView({ state: "in", me });
-      else setView({ state: "out", room: await api.getRoom(code) });
+      const next: RoomView =
+        me?.room.code === code ? { state: "in", me } : { state: "out", room: await api.getRoom(code) };
+      if (mine !== latest.current) return;
+      setView(next);
       setVersion((v) => v + 1);
     } catch (error) {
+      if (mine !== latest.current) return;
       const missing = error instanceof ApiRequestError && error.code === "not_found";
       // A dropped connection should not wipe a screen that is already showing.
       setView((old) =>
@@ -96,6 +102,7 @@ export function useRoom(code: string) {
   useLive(code, refresh, status === "reveal" ? 4_000 : 20_000);
 
   const setMe = useCallback((me: Me) => {
+    latest.current++;
     setView({ state: "in", me });
     setVersion((v) => v + 1);
   }, []);

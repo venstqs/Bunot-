@@ -8,18 +8,25 @@ import { roomLine } from "../lib/format";
 import { PinSetup } from "./PinSetup";
 import { errorText } from "./useRoom";
 
-export function JoinScreen({ room, onIn }: { room: RoomSummary; onIn: (me: Me) => void }) {
-  const [player, setPlayer] = useState<PlayerSummary | null>(null);
+/** The PIN for one name: typed, or chosen the first time. */
+export function PinEntry(props: {
+  code: string;
+  player: PlayerSummary;
+  onIn: (me: Me) => void;
+  onBack: () => void;
+  /** What to do when a grown-up plays for this kid, who then has no PIN. */
+  kidNote: string;
+}) {
+  const { player } = props;
   const [pin, setPin] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   async function login(value: string) {
-    if (!player) return;
     setBusy(true);
     setError(null);
     try {
-      onIn(await api.login(room.code, { playerId: player.id, pin: value }));
+      props.onIn(await api.login(props.code, { playerId: player.id, pin: value }));
     } catch (e) {
       setError(errorText(e));
       setPin("");
@@ -27,40 +34,50 @@ export function JoinScreen({ room, onIn }: { room: RoomSummary; onIn: (me: Me) =
     }
   }
 
+  return (
+    <div>
+      <h1 className="text-center font-condensed text-5xl leading-none font-extrabold break-words">
+        Hi, {player.displayName}
+      </h1>
+      {player.isKid ? (
+        <p className="mt-4 text-center text-muted">
+          Does a grown-up play for {player.displayName}? {props.kidNote}
+        </p>
+      ) : null}
+      <div className="mt-6">
+        {player.hasJoined ? (
+          <PinPad
+            value={pin}
+            onChange={setPin}
+            onComplete={login}
+            loading={busy}
+            error={error}
+            helperText="Forgot it? Ask the organizer to reset it."
+          />
+        ) : (
+          <PinSetup onDone={login} loading={busy} error={error} />
+        )}
+      </div>
+      <div className="mt-4 text-center">
+        <Button variant="ghost" disabled={busy} onClick={props.onBack}>
+          That&apos;s not me
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+export function JoinScreen({ room, onIn }: { room: RoomSummary; onIn: (me: Me) => void }) {
+  const [player, setPlayer] = useState<PlayerSummary | null>(null);
   if (player) {
     return (
-      <div>
-        <h1 className="text-center font-condensed text-5xl leading-none font-extrabold break-words">
-          Hi, {player.displayName}
-        </h1>
-        <div className="mt-6">
-          {player.hasJoined ? (
-            <PinPad
-              value={pin}
-              onChange={setPin}
-              onComplete={login}
-              loading={busy}
-              error={error}
-              helperText="Forgot it? Ask the organizer to reset it."
-            />
-          ) : (
-            <PinSetup onDone={login} loading={busy} error={error} />
-          )}
-        </div>
-        <div className="mt-4 text-center">
-          <Button
-            variant="ghost"
-            disabled={busy}
-            onClick={() => {
-              setPlayer(null);
-              setPin("");
-              setError(null);
-            }}
-          >
-            That&apos;s not me
-          </Button>
-        </div>
-      </div>
+      <PinEntry
+        code={room.code}
+        player={player}
+        onIn={onIn}
+        onBack={() => setPlayer(null)}
+        kidNote="They log in with their own name, then switch."
+      />
     );
   }
 

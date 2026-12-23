@@ -100,7 +100,17 @@ export function OrganizeScreen({ code }: { code: string }) {
           </>
         ) : null}
         {room.status === "drawn" || room.status === "hula" ? (
-          <StartReveal settings={settings} busy={busy} onStart={() => run(async () => void (await api.nextReveal(code, { from: null })))} />
+          <>
+            <Section
+              title="Everyone in one room?"
+              intro="Party Mode passes one phone around. Each person taps their name, sets a PIN, opens their slip and hands it on."
+            >
+              <Link href={`/r/${code}/party`} className={buttonClasses({ variant: "secondary", size: "lg", fullWidth: true })}>
+                Start Party Mode
+              </Link>
+            </Section>
+            <StartReveal settings={settings} busy={busy} onStart={() => run(async () => void (await api.nextReveal(code, { from: null })))} />
+          </>
         ) : null}
         {room.status === "reveal" || room.status === "done" ? (
           <Link href={`/r/${code}`} className={buttonClasses({ size: "lg", fullWidth: true })}>
@@ -184,7 +194,13 @@ function DrawNames({ settings, busy, change, onDraw }: SectionProps & { onDraw: 
       <Button size="lg" fullWidth variant={waiting.length === 0 ? "primary" : "secondary"} disabled={players.length < 3} onClick={() => setAsking(true)}>
         Lock the room and draw
       </Button>
-      {players.length < 3 ? <p className="mt-2 text-sm text-muted">You need at least 3 people.</p> : null}
+      {players.length < 3 ? (
+        <p className="mt-2 text-sm text-muted">You need at least 3 people.</p>
+      ) : waiting.length > 0 ? (
+        <p className="mt-3 text-sm text-muted">
+          Only one phone in the room? Draw now, then pass it around with Party Mode.
+        </p>
+      ) : null}
       <Modal
         open={asking}
         onClose={() => setAsking(false)}

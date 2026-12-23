@@ -13,6 +13,7 @@ import { FamilyTree } from "./FamilyTree";
 import { JoinScreen } from "./JoinScreen";
 import { MyPerson } from "./MyPerson";
 import { AfterTheNight, RevealTonight } from "./RevealNight";
+import { RoomNotReady } from "./RoomNotReady";
 import { Today } from "./Today";
 import { errorText, useRoom } from "./useRoom";
 import { WishlistEditor } from "./WishlistEditor";
@@ -20,37 +21,8 @@ import { WishlistEditor } from "./WishlistEditor";
 export function RoomScreen({ code }: { code: string }) {
   const { view, version, refresh, setMe } = useRoom(code);
 
-  if (view.state === "loading") {
-    return (
-      <PageShell size="phone">
-        <p className="py-16 text-center text-muted">Opening the room…</p>
-      </PageShell>
-    );
-  }
-  if (view.state === "error") {
-    return (
-      <PageShell size="phone">
-        <h1 className="font-condensed text-5xl leading-none font-extrabold">
-          {view.missing ? "We can't find that room" : "That didn't load"}
-        </h1>
-        <p className="mt-4 text-muted">
-          {view.missing
-            ? "Check the link or the five letters with whoever sent them. Rooms are deleted 60 days after the exchange."
-            : view.message}
-        </p>
-        <div className="mt-6">
-          {view.missing ? (
-            <Link href="/" className={buttonClasses({ size: "lg" })}>
-              Go to the home page
-            </Link>
-          ) : (
-            <Button size="lg" onClick={() => void refresh()}>
-              Try again
-            </Button>
-          )}
-        </div>
-      </PageShell>
-    );
+  if (view.state === "loading" || view.state === "error") {
+    return <RoomNotReady view={view} onRetry={() => void refresh()} />;
   }
   if (view.state === "out") {
     return (

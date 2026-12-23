@@ -9,7 +9,16 @@ import { GiftChecklist } from "./GiftChecklist";
 import { errorText } from "./useRoom";
 
 /** The slip with the person you drew. Folded every time the screen opens, in case someone is looking. */
-export function MyPerson({ me, onSeen }: { me: Me; onSeen: () => void }) {
+export function MyPerson({
+  me,
+  onSeen,
+  handOver,
+}: {
+  me: Me;
+  onSeen: () => void;
+  /** On a shared phone: hiding the slip passes it on, and the letter waits for their own phone. */
+  handOver?: { label: string; busy: boolean; go: () => void };
+}) {
   const [monito, setMonito] = useState<MyMonito | null>(null);
   // The bowl is only for the first time; after that the slip just unfolds.
   const { phase, setPhase, play } = useDrawShow(me.hasSeenDraw ? "closed" : "bowl");
@@ -37,7 +46,12 @@ export function MyPerson({ me, onSeen }: { me: Me; onSeen: () => void }) {
     }
   }
 
-  const canWrite = me.room.status === "drawn" || me.room.status === "hula";
+  function hide() {
+    setPhase("closed");
+    handOver?.go();
+  }
+
+  const canWrite = !handOver && (me.room.status === "drawn" || me.room.status === "hula");
 
   return (
     <div>
@@ -52,15 +66,17 @@ export function MyPerson({ me, onSeen }: { me: Me; onSeen: () => void }) {
           {open && monito ? `You are the Secret Santa for ${monito.monito.displayName}.` : ""}
         </p>
         <Button
-          variant={open ? "secondary" : "primary"}
+          variant={open && !handOver ? "secondary" : "primary"}
           size="lg"
-          loading={busy}
+          loading={busy || handOver?.busy}
           className="mt-6 min-w-[220px]"
-          onClick={() => (open ? setPhase("closed") : void show())}
+          onClick={() => (open ? hide() : void show())}
         >
-          {open
-            ? "Hide it"
-            : phase === "bowl"
+          {handOver?.busy
+            ? "Passing it on…"
+            : open
+              ? (handOver?.label ?? "Hide it")
+              : phase === "bowl"
               ? "Draw my slip"
               : phase === "mixing"
                 ? "Mixing the bowl…"
@@ -72,6 +88,11 @@ export function MyPerson({ me, onSeen }: { me: Me; onSeen: () => void }) {
           <p className="mt-3 text-center text-sm text-muted">Make sure no one is looking at your screen.</p>
         ) : null}
         {phase === "bowl" ? <SoundToggle /> : null}
+        {handOver && !handOver.busy && phase === "closed" ? (
+          <Button variant="ghost" className="mt-2" onClick={handOver.go}>
+            Pass it on
+          </Button>
+        ) : null}
         <div className="mt-3 w-full">
           <ErrorNote>{error}</ErrorNote>
         </div>

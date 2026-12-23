@@ -42,11 +42,11 @@ const SECRETS = [
 ] as const;
 
 const FAMILY = [
-  { title: "Any phone, even Grandma's", body: "It runs in the browser on old Androids, iPhones, laptops and smart TVs." },
+  { title: "Any phone, even Grandma's", body: "It runs in the browser on iPhones, Androids and laptops, and on smart TVs from about 2020 on." },
   { title: "Big text with one tap", body: "Bigger words and one button per screen, for anyone who needs it." },
   { title: "No accounts", body: "No email, no password, no sign-up. A name and a 4‑digit PIN." },
   { title: "Your rules, or none", body: "A budget, wishlists and the guessing game are all optional. Keep what your family enjoys." },
-  { title: "Scan and you're in", body: "Everyone in the same room? Show them the QR code and they can join from the sofa." },
+  { title: "One phone is enough", body: "Pass it around. Each person draws with their own PIN, hides the slip and hands it on." },
   { title: "Same house, never paired", body: "Group the people who live together, and they won't draw each other." },
 ] as const;
 

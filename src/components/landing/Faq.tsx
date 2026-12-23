@@ -8,6 +8,14 @@ const QUESTIONS = [
     a: "No. You tap your name and choose a 4‑digit PIN. That PIN is how you get back in on your own phone.",
   },
   {
+    q: "What if not everyone has a phone?",
+    a: "Use Party Mode. After the draw, one phone goes around the room: each person taps their name, sets a PIN, opens their slip, hides it and hands the phone on.",
+  },
+  {
+    q: "Will it work on our TV?",
+    a: "On most smart TVs from about 2020 on: open the TV link in the TV's own browser. If yours is older or has no browser, connect a laptop to it or cast the screen.",
+  },
+  {
     q: "What if someone forgets their PIN?",
     a: "The organizer can reset it, and that person sets a new one. After 5 wrong tries, a name locks for 15 minutes, so no one can guess their way in.",
   },

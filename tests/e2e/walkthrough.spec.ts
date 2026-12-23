@@ -1,37 +1,9 @@
-import { expect, test, type Browser, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import { errors, inDays, newPhone, noSideScroll, setPin, shot, typePin, watch } from "./helpers";
 
 /** A whole room, played by four people on their own phones and one TV, on the real API. */
 test.skip(({ viewport }) => (viewport?.width ?? 0) > 600, "One run is enough; it opens its own TV.");
 test.setTimeout(150_000);
-
-const shots = process.env.SHOTS_DIR;
-const shot = async (page: Page, name: string) => {
-  if (shots) await page.screenshot({ path: `${shots}/${name}.png`, fullPage: true });
-};
-const errors: string[] = [];
-const watch = (page: Page) => {
-  page.on("pageerror", (e) => errors.push(`${page.url()} ${e.message}`));
-  page.on("console", (m) => {
-    // Failed requests are logged by the browser itself; a 401 before login is normal.
-    if (m.type() === "error" && !m.text().startsWith("Failed to load resource")) errors.push(m.text());
-  });
-};
-const noSideScroll = async (page: Page) =>
-  expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
-
-async function typePin(page: Page, pin: string) {
-  for (const digit of pin) await page.getByRole("button", { name: `Digit ${digit}` }).click();
-}
-async function setPin(page: Page, pin: string) {
-  await typePin(page, pin);
-  await expect(page.getByText("Type it once more")).toBeVisible();
-  await typePin(page, pin);
-}
-async function newPhone(browser: Browser, viewport = { width: 390, height: 844 }) {
-  const page = await (await browser.newContext({ viewport })).newPage();
-  watch(page);
-  return page;
-}
 
 test("a family creates a room, draws, plays and reveals", async ({ browser, page: host }) => {
   watch(host);
@@ -41,8 +13,7 @@ test("a family creates a room, draws, plays and reveals", async ({ browser, page
   await host.getByLabel("Your name, as the family knows you").fill("Aunt Baby");
   await host.getByLabel("Room name").fill("Dela Cruz Christmas");
   // Two days away, so the draw opens Guessing Week the same day.
-  const soon = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Manila" }).format(Date.now() + 2 * 86_400_000);
-  await host.getByLabel("Exchange date").fill(soon);
+  await host.getByLabel("Exchange date").fill(inDays(2));
   await expect(host.getByLabel("Budget per gift, in pesos")).toHaveCount(0);
   await host.getByText("Budget", { exact: true }).click();
   await expect(host.getByLabel("Budget per gift, in pesos")).toHaveValue("500");

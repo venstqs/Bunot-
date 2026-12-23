@@ -57,6 +57,12 @@ export function playRustle(ms: number) {
   }
 }
 
+/** One name flicking past while the phone picks who's next. */
+export function playTick() {
+  const ctx = audio();
+  if (ctx) noise(ctx, ctx.currentTime, 0.03, 0.4, 1_600);
+}
+
 /** The slip comes out. */
 export function playPick() {
   const ctx = audio();

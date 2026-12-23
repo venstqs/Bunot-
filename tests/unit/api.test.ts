@@ -259,6 +259,41 @@ describe("the draw", () => {
     await expect(host.api.updateRoom(code, { budgetPhp: 1 })).rejects.toMatchObject({ code: "wrong_status" });
   });
 
+  it("lets one phone go around the room: a first PIN after the draw, one slip each, signed out in between", async () => {
+    const { host, code, ids } = await newRoom();
+    const { players } = await host.api.updateRoom(code, { addPlayers: [{ displayName: "Junior", isKid: true }] });
+    ids.Junior = players.find((p) => p.displayName === "Junior")!.id;
+    await host.api.updateRoom(code, { updatePlayers: [{ id: ids.Junior, managedBy: ids.Ben! }] });
+    await host.api.lockRoom(code);
+    const { api } = host; // The organizer's own phone, handed over.
+    const drew = new Map<string, string>();
+    const draw = async (name: string) => {
+      wire = [];
+      const { monito } = await api.revealMonito();
+      drew.set(ids[name]!, monito.id);
+      // The reply never says whose slip it is, or what anyone before them drew.
+      const others = NAMES.concat("Junior").filter((n) => n !== monito.displayName);
+      for (const other of others) expect(wire.join()).not.toContain(other);
+    };
+    for (const name of NAMES) {
+      await api.logout();
+      await expect(api.getMe()).rejects.toMatchObject({ code: "unauthorized" });
+      await expect(api.revealMonito()).rejects.toMatchObject({ code: "unauthorized" });
+      const me = await api.login(code, { playerId: ids[name]!, pin: "1111" });
+      expect(me).toMatchObject({ hasSeenDraw: false, player: { displayName: name } });
+      await draw(name);
+      if (name !== "Ben") continue;
+      expect(me.canPlayAs.map((p) => p.displayName)).toEqual(["Junior"]);
+      expect((await api.switchPlayer({ playerId: ids.Junior })).hasSeenDraw).toBe(false);
+      await draw("Junior");
+    }
+    expect(new Set(drew.values()).size).toBe(6);
+    for (const [giver, receiver] of drew) expect(receiver).not.toBe(giver);
+    // Someone else's name still takes that person's PIN.
+    await api.logout();
+    await expect(api.login(code, { playerId: ids.Carla!, pin: "2222" })).rejects.toMatchObject({ code: "wrong_pin" });
+  });
+
   it("says who is blocked too much", async () => {
     const { host, code, ids } = await newRoom();
     await host.api.updateRoom(code, {

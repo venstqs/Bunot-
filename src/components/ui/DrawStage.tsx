@@ -2,6 +2,7 @@
 
 import { useCallback, useState, type CSSProperties } from "react";
 import { cn } from "../lib/cn";
+import { pause, prefersLessMotion } from "../lib/motion";
 import { playChime, playPick, playRustle } from "../lib/sound";
 import { Slip, type SlipProps } from "./Slip";
 
@@ -16,13 +17,11 @@ const RISE_MS = 750;
 /** The held breath between having a slip in hand and reading it. */
 const BREATH_MS = 550;
 
-const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
-
 /** Runs the show around `prepare`, which gets the name ready while the slips tumble. */
 export function useDrawShow(initial: DrawPhase) {
   const [phase, setPhase] = useState<DrawPhase>(initial);
   const play = useCallback(async (prepare: () => Promise<void>) => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    if (prefersLessMotion()) {
       await prepare();
       setPhase("open");
       playChime();
@@ -121,7 +120,7 @@ function Bowl({ mixing }: { mixing: boolean }) {
         <span
           key={i}
           className={cn(
-            "absolute top-0 left-0 h-[26px] w-[58px] rounded-[3px] bg-gradient-to-b from-paper-shade from-20% to-paper to-45% shadow-[0_2px_5px_rgba(0,0,0,0.4)]",
+            "absolute top-0 left-0 h-[26px] w-[58px] rounded-[3px] bg-linear-to-b from-paper-shade from-20% to-paper to-45% shadow-[0_2px_5px_rgba(0,0,0,0.4)]",
             mixing && "motion-safe:animate-[bunot-tumble_var(--ms)_ease-in-out_infinite_alternate]",
           )}
           style={
