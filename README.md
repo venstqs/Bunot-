@@ -108,6 +108,12 @@ flowchart LR
     C -->|gives to| D([Uncle Boy])
     D -->|gives to| E([Lola Nena])
     E -->|gives to| A
+    classDef green fill:#1f4732,stroke:#5cc489,color:#fbf7ef
+    classDef red fill:#d42f3f,stroke:#a82230,color:#ffffff
+    classDef gold fill:#f2c14e,stroke:#dcaa36,color:#0e2619
+    class A,C,E green
+    class B red
+    class D gold
 ```
 
 It shuffles until a circle fits the rules. If luck runs out, it searches for one step by step. If the rules make a circle impossible, it says so instead of bending them.
@@ -115,7 +121,7 @@ It shuffles until a circle fits the rules. If luck runs out, it searches for one
 ### Where a secret can go
 
 ```mermaid
-flowchart LR
+flowchart TB
     P[Phones and TV] -->|asks| API[API routes]
     API --> S{Who is asking,<br>and is it time yet?}
     S -->|no| X[Refused]
@@ -124,6 +130,12 @@ flowchart LR
     Z -->|yes| P
     Z -->|no| X
     P -. blocked .-x DB
+    classDef green fill:#1f4732,stroke:#5cc489,color:#fbf7ef
+    classDef red fill:#d42f3f,stroke:#a82230,color:#ffffff
+    classDef gold fill:#f2c14e,stroke:#dcaa36,color:#0e2619
+    class P,API,DB green
+    class S,Z gold
+    class X red
 ```
 
 When something changes, screens get a small "look again" signal with no names in it, then ask the server themselves.
