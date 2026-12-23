@@ -11,7 +11,7 @@ Claude Code is tech lead and backend. Antigravity builds every screen and tests 
 The full plan is `docs/PLAN.md`; the API and data model are `docs/CONTRACT.md`. Finish one phase, then stop and wait for the user.
 
 ## Folders
-- Ours: `supabase/`, `src/server/`, `src/app/api/`, `src/lib/contract.ts`, `src/lib/api-client.ts`, `src/lib/mocks/`, `tests/unit/`, `docs/CONTRACT.md`, `.github/`, root config.
+- Ours: `supabase/`, `src/server/`, `src/app/api/`, `src/lib/`, `scripts/`, `tests/unit/`, `docs/CONTRACT.md`, `.github/`, root config.
 - Antigravity's, never edit: `src/app/(screens)/`, `src/components/`, `src/styles/`, `public/`, `tests/e2e/`. Log bugs there in HANDOFF.
 
 ## Non-negotiable
@@ -29,4 +29,5 @@ The full plan is `docs/PLAN.md`; the API and data model are `docs/CONTRACT.md`. 
 Tests and `pnpm dev` use in-process Postgres (PGlite), so no Docker is needed. `.bunot-db/` holds the dev data.
 Production: Vercel project `bunot`, Supabase in Singapore. Apply migrations with `scripts/migrate.mjs` before deploying code that needs them.
 Browser walkthrough: `pnpm test:e2e --project=phone`.
+TVs from 2020 run Chrome 68. After changing styles, build config or packages: `pnpm build`, `BUNOT_LOCAL_DB=1 pnpm start`, then `node scripts/old-browser.mjs <old chrome.exe>`.
 Next.js docs for the installed version: `node_modules/next/dist/docs/`.

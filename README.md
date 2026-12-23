@@ -53,11 +53,15 @@ No app to install. No email. No password. Just a name and a 4-digit PIN.
 
 ### Made for real families
 
+- **One phone between everyone:** Party Mode passes it around. Each person draws with their own PIN and hides the slip before handing it on.
 - **Kids:** a grown-up can play for them from their own phone, or they can have their own PIN.
 - **Grandparents:** one tap for big text.
 - **Late planners:** draw two days before Christmas and Guessing Week simply starts today.
 - **Every year:** link next year's room to this one, and last year's pairs are kept apart.
 - **Big clans:** 3 to 80 players in one room.
+- **Whatever screen you have:** iPhones, Androids, laptops, and smart TVs from about 2020 on.
+
+![Party Mode on one phone: tap your name or let the phone pick, open your slip, hide it and pass it on, until the star lights up](docs/images/party.png)
 
 ## No peeking
 
@@ -91,6 +95,7 @@ Open <http://localhost:3000>. There's no database to set up: development runs a 
 |---|---|
 | `pnpm test` | Unit and API tests, including the privacy rules |
 | `pnpm test:e2e --project=phone` | Plays a full room in a real browser, on phones and a TV (first run `pnpm exec playwright install chromium`) |
+| `node scripts/old-browser.mjs <old chrome>` | Plays a full room in an old Chrome, like the one inside a 2020 TV |
 | `pnpm lint` and `pnpm typecheck` | Code checks |
 | `pnpm build` | Production build |
 
