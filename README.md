@@ -1,10 +1,6 @@
 <div align="center">
 
-<img src="public/parol-mark.svg" width="88" alt="">
-
-# Bunot!
-
-**Secret Santa for the whole family, from one link.**
+<a href="https://bunot-seven.vercel.app"><img src="docs/images/banner.svg" width="100%" alt="Bunot! Secret Santa for the whole family, from one link. Snow falls on a row of bahay kubo strung with parols."></a>
 
 Draw names from your own phone, trade hints for a week,<br>
 then find out who your Santa was, live on the TV.
@@ -14,14 +10,20 @@ then find out who your Santa was, live on the TV.
 ![Next.js 16](https://img.shields.io/badge/Next.js-16-0E2619?logo=nextdotjs)
 ![TypeScript strict](https://img.shields.io/badge/TypeScript-strict-1F4732?logo=typescript&logoColor=white)
 ![Postgres on Supabase](https://img.shields.io/badge/Postgres-Supabase-D42F3F?logo=supabase&logoColor=white)
+![Nothing to install](https://img.shields.io/badge/Install-nothing-F2C14E)
+![3 to 80 players](https://img.shields.io/badge/Players-3_to_80-285A40)
+
+[How it plays](#how-it-plays) · [Party night](#party-night-checklist) · [No peeking](#no-peeking) · [FAQ](#questions-titas-ask) · [Run it](#run-it)
+
+<img src="docs/images/draw.gif" width="340" alt="Drawing a slip: the bowl tumbles, one slip rises out, unfolds in a burst of confetti, and shows the name Uncle Boy">
 
 </div>
-
-![Four phone screens: picking your name, the family tree lighting up as people join, the bowl of slips to draw from, and today's hint and guess](docs/images/phones.png)
 
 *Bunot* is Filipino for "draw", as in drawing a name from a bowl. A *bunutan* is the family Secret Santa, and this is one that works even when half the family lives abroad.
 
 No app to install. No email. No password. Just a name and a 4-digit PIN.
+
+![Four phone screens: picking your name, the family tree lighting up as people join, the bowl of slips to draw from, and today's hint and guess](docs/images/phones.png)
 
 ## How it plays
 
@@ -31,7 +33,7 @@ No app to install. No email. No password. Just a name and a 4-digit PIN.
 4. 🕵️ **Guessing Week.** Every day you send your person one true hint, and guess who your own Santa is.
 5. 📺 **Reveal Night.** One by one on the TV: the last guess, the real Santa, then the letter they wrote.
 
-![The TV on Reveal Night, with a wrong guess crossed out, the real Santa in gold, and their letter](docs/images/tv.png)
+![Reveal Night on the TV: Maria's wrong guess is crossed out, her real Santa appears in gold with confetti, then the letter they wrote](docs/images/reveal.gif)
 
 ### The fun parts
 
@@ -63,6 +65,27 @@ No app to install. No email. No password. Just a name and a 4-digit PIN.
 
 ![Party Mode on one phone: tap your name or let the phone pick, open your slip, hide it and pass it on, until the star lights up](docs/images/party.png)
 
+## Party night checklist
+
+**The day before**
+
+- [ ] Everyone has opened the link, or you're ready to pass one phone around with Party Mode.
+- [ ] You, the organizer, know your own PIN. Nobody can reset it for you, but you can choose a new one under **Organize the room** while you're logged in.
+- [ ] Names are drawn, with time left to buy the gifts.
+
+**An hour before**
+
+- [ ] Open the room link in the TV's browser, log in and choose **TV screen**. If the TV won't cooperate, plug in a laptop.
+- [ ] Press **Turn on the sound** and check that you can hear it.
+- [ ] Close other heavy programs if a laptop is running the show.
+
+**Showtime**
+
+- [ ] Get everyone to the sofa and press **Start the night** on your phone. It becomes the remote.
+- [ ] Take your time. The next step waits until you press the button, so there's room for screaming.
+
+Running late? Reveal Night can start after midnight too.
+
 ## No peeking
 
 A Secret Santa app that leaks is just a list, so keeping secrets is the main feature.
@@ -74,10 +97,78 @@ A Secret Santa app that leaks is just a list, so keeping secrets is the main fea
 - **The draw is one big circle**, picked with cryptographic randomness and tested on 10,000 random rooms.
 - **Rooms delete themselves** 60 days after the exchange.
 
-Two honest limits:
+### How the draw works
+
+Everyone ends up in a single circle, so nobody draws themselves and nobody is left out. Household and keep-apart rules are checked for every link.
+
+```mermaid
+flowchart LR
+    A([Aunt Baby]) -->|gives to| B([Junior])
+    B -->|gives to| C([Maria])
+    C -->|gives to| D([Uncle Boy])
+    D -->|gives to| E([Lola Nena])
+    E -->|gives to| A
+```
+
+It shuffles until a circle fits the rules. If luck runs out, it searches for one step by step. If the rules make a circle impossible, it says so instead of bending them.
+
+### Where a secret can go
+
+```mermaid
+flowchart LR
+    P[Phones and TV] -->|asks| API[API routes]
+    API --> S{Who is asking,<br>and is it time yet?}
+    S -->|no| X[Refused]
+    S -->|yes| DB[(Postgres)]
+    DB --> Z{Exactly the<br>allowed fields?}
+    Z -->|yes| P
+    Z -->|no| X
+    P -. blocked .-x DB
+```
+
+When something changes, screens get a small "look again" signal with no names in it, then ask the server themselves.
+
+### Two honest limits
 
 - The organizer can reset a forgotten PIN, so pick an organizer you trust. A reset signs that person out on every device, so it doesn't go unnoticed.
 - Nobody can reset the organizer's own PIN. They can choose a new one, but only on a phone where they're still logged in.
+
+## Questions titas ask
+
+<details>
+<summary><b>Does everyone have to join before we draw?</b></summary>
+<br>No. Draw whenever you like. Latecomers tap their name, set a PIN and open their slip after.
+</details>
+
+<details>
+<summary><b>Can I add or remove someone after the draw?</b></summary>
+<br>No. The circle is closed by then, and changing it would change who gives to whom. Check the list first.
+</details>
+
+<details>
+<summary><b>Someone forgot their PIN.</b></summary>
+<br>The organizer resets it under <b>Organize the room</b>, and they choose a new one. If you are the organizer, choose your own new PIN there, on a phone where you're still logged in.
+</details>
+
+<details>
+<summary><b>Lola doesn't have a phone.</b></summary>
+<br>Use Party Mode on anyone's phone. She draws with her own PIN, hides the slip and hands the phone back.
+</details>
+
+<details>
+<summary><b>We don't do budgets, wishlists or games.</b></summary>
+<br>Turn them off. What's left is a clean draw and a Reveal Night.
+</details>
+
+<details>
+<summary><b>What if a hint goes too far?</b></summary>
+<br>The organizer can hide it. They see the hint, but not who sent it or who it was for.
+</details>
+
+<details>
+<summary><b>The bowl keeps mixing for a long time.</b></summary>
+<br>A busy computer can need a few seconds to start its speakers. Let it finish, your slip is coming.
+</details>
 
 ## Run it
 
@@ -132,7 +223,13 @@ supabase/migrations/    tables and security rules
 tests/                  unit, API and browser tests
 ```
 
-Next.js, TypeScript, Tailwind CSS, Zod, Postgres, Vitest, fast-check and Playwright.
+| Part | Built with |
+|---|---|
+| Screens | Next.js, React, TypeScript, Tailwind CSS |
+| Data | Postgres on Supabase; PGlite on your own computer |
+| Contract | Zod schemas for every request and reply |
+| Sound | Made on the spot by the browser, with no audio files |
+| Tests | Vitest, fast-check and Playwright: over 100 unit and API tests, plus whole games in real browsers |
 
 More detail: [API and data model](docs/CONTRACT.md), [product plan](docs/PLAN.md), [work log](docs/HANDOFF.md).
 
@@ -140,6 +237,10 @@ More detail: [API and data model](docs/CONTRACT.md), [product plan](docs/PLAN.md
 
 <div align="center">
 
-Made for noisy families. Merry Christmas! 🎅
+<img src="public/parol-mark.svg" width="48" alt="">
+
+**Made for noisy families. Merry Christmas!** 🎅
+
+[Start your family's room](https://bunot-seven.vercel.app/new)
 
 </div>

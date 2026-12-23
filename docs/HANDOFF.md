@@ -6,6 +6,13 @@ Newest entry on top. Contract requests stay in their section until Claude Code a
 
 None open.
 
+## 2026-12-24, Claude Code: a livelier README
+
+The user asked for more in the GitHub README. No code changed.
+
+- New: an animated banner (`docs/images/banner.svg`, from the site's own Barrio art), films of the draw and Reveal Night with a made-up family, a party night checklist, two diagrams and a FAQ.
+- `docs/images/tv.png` is gone; `reveal.gif` replaces it.
+
 ## 2026-12-23, Claude Code: the organizer's own PIN, contract 2.1.0
 
 Nobody could reset the organizer's PIN, and Party Mode signs the organizer out of the phone. One who had forgotten it would have been locked out for good, with no way to start Reveal Night. This edits Antigravity's folders again.
