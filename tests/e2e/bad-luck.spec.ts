@@ -4,7 +4,8 @@ import { quickRoom, shot } from "./helpers";
 /** Slow phones, crashes and browsers from another age. */
 test.skip(({ viewport }) => (viewport?.width ?? 0) > 600, "One size is enough.");
 
-const SCRIPTS = "**/_next/static/chunks/**";
+// Vercel keeps them one folder deeper than a local build does.
+const SCRIPTS = /\/_next\/static\/(immutable\/)?chunks\//;
 
 test("keeps what was typed before the page finished loading", async ({ page }) => {
   let arrive = () => {};
