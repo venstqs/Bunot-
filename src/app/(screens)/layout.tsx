@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque, Inter } from "next/font/google";
 import type { ReactNode } from "react";
+import { Barrio, Snowfall } from "@/components/decor/Decor";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { ElderModeProvider } from "@/components/providers/ElderModeProvider";
 import "@/styles/globals.css";
@@ -52,7 +53,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         {/* Applies Big text before first paint, so the page does not jump after loading. */}
         <script dangerouslySetInnerHTML={{ __html: elderModeScript }} />
       </head>
-      <body className="flex min-h-dvh flex-col bg-ground text-warm">
+      <body className="flex min-h-dvh flex-col text-warm">
         <ElderModeProvider>
           <a
             href="#main-content"
@@ -60,12 +61,18 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           >
             Skip to content
           </a>
+          <Snowfall />
           <SiteHeader />
           <main id="main-content" className="relative flex-1">
             {children}
           </main>
-          <footer className="mx-auto w-full max-w-5xl px-5 pt-10 pb-8 text-sm text-muted sm:px-8">
-            Bunot! runs in the browser on any phone, laptop or TV. There is nothing to install.
+          <footer className="pt-10 text-sm text-muted">
+            <Barrio />
+            <div className="bg-card">
+              <p className="mx-auto w-full max-w-5xl px-5 pt-3 pb-8 sm:px-8">
+                Bunot! runs in the browser on any phone, laptop or TV. There is nothing to install.
+              </p>
+            </div>
           </footer>
         </ElderModeProvider>
       </body>

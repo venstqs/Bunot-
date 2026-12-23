@@ -20,33 +20,41 @@ function ParolMark() {
 const control =
   "inline-flex min-h-[var(--bunot-touch-min)] items-center rounded-full px-3.5 text-sm font-medium whitespace-nowrap transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-gold focus-visible:outline-offset-2";
 
-/** A string of Christmas lights under the header. Decoration only, and it never moves. */
 const BULBS = ["#D42F3F", "#F2C14E", "#FBF7EF", "#5CC489", "#D42F3F", "#F2C14E", "#FBF7EF", "#5CC489"];
-// Each loop of wire sags from y=3 to y=10; bulbs hang at the quarter points (8.25) and middles (10).
-const LIGHTS_SVG = [
-  '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="30" viewBox="0 0 240 30">',
-  '<path d="M0 3 Q30 17 60 3 Q90 17 120 3 Q150 17 180 3 Q210 17 240 3" fill="none" stroke="#3f6e52" stroke-width="1.5"/>',
-  ...BULBS.map((color, i) => {
-    const x = 15 + i * 30;
-    const y = i % 2 === 0 ? 8.25 : 10;
-    return (
-      `<rect x="${x - 2}" y="${y - 1}" width="4" height="4" rx="1" fill="#1f4732"/>` +
-      `<ellipse cx="${x}" cy="${y + 7}" rx="3.6" ry="5" fill="${color}"/>`
-    );
-  }),
-  "</svg>",
-].join("");
 
+/** One repeating strip. Each loop of wire sags from y=3 to y=10; bulbs hang at the quarter points and middles. */
+function strip(wire: boolean, bulbs: number[], glow: boolean) {
+  const svg = [
+    '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="34" viewBox="0 0 240 34">',
+    wire
+      ? '<path d="M0 3 Q30 17 60 3 Q90 17 120 3 Q150 17 180 3 Q210 17 240 3" fill="none" stroke="#3f6e52" stroke-width="1.5"/>'
+      : "",
+    ...bulbs.map((i) => {
+      const color = BULBS[i];
+      const x = 15 + i * 30;
+      const y = i % 2 === 0 ? 8.25 : 10;
+      return (
+        (glow ? `<circle cx="${x}" cy="${y + 7}" r="9" fill="${color}" opacity="0.28"/>` : "") +
+        `<rect x="${x - 2}" y="${y - 1}" width="4" height="4" rx="1" fill="#1f4732"/>` +
+        `<ellipse cx="${x}" cy="${y + 7}" rx="3.6" ry="5" fill="${color}" opacity="${glow ? 1 : 0.45}"/>`
+      );
+    }),
+    "</svg>",
+  ].join("");
+  return { backgroundImage: `url("data:image/svg+xml,${encodeURIComponent(svg)}")`, backgroundRepeat: "repeat-x" };
+}
+const UNLIT = strip(true, [0, 1, 2, 3, 4, 5, 6, 7], false);
+const EVEN = strip(false, [0, 2, 4, 6], true);
+const ODD = strip(false, [1, 3, 5, 7], true);
+
+/** A string of Christmas lights under the top edge. Every other bulb takes its turn. */
 function Lights() {
   return (
-    <div
-      aria-hidden="true"
-      className="pointer-events-none h-[30px] w-full opacity-90"
-      style={{
-        backgroundImage: `url("data:image/svg+xml,${encodeURIComponent(LIGHTS_SVG)}")`,
-        backgroundRepeat: "repeat-x",
-      }}
-    />
+    <div aria-hidden="true" className="pointer-events-none relative h-[34px] w-full">
+      <div className="absolute inset-0" style={UNLIT} />
+      <div className="bunot-twinkle absolute inset-0" style={EVEN} />
+      <div className="bunot-twinkle absolute inset-0" style={{ ...ODD, animationDelay: "-1.8s" }} />
+    </div>
   );
 }
 
@@ -55,31 +63,31 @@ export function SiteHeader() {
 
   return (
     <header>
-    <Lights />
-    <div className="mx-auto flex w-full max-w-5xl items-center justify-between gap-2 px-5 pt-1 sm:px-8">
-      <Link href="/" className={cn(control, "-ml-3.5 gap-2")}>
-        <ParolMark />
-        <span className="font-display text-xl font-extrabold tracking-tight text-warm">Bunot!</span>
-      </Link>
+      <Lights />
+      <div className="mx-auto flex w-full max-w-5xl items-center justify-between gap-2 px-5 pt-1 sm:px-8">
+        <Link href="/" className={cn(control, "-ml-3.5 gap-2")}>
+          <ParolMark />
+          <span className="font-display text-xl font-extrabold tracking-tight text-warm">Bunot!</span>
+        </Link>
 
-      <nav aria-label="Main navigation" className="flex items-center gap-1">
-        <button
-          type="button"
-          aria-pressed={isElder}
-          onClick={toggleElder}
-          className={cn(
-            control,
-            "gap-1.5",
-            isElder ? "bg-gold font-semibold text-gold-ink" : "bg-card text-warm hover:bg-elevated",
-          )}
-        >
-          <span aria-hidden="true" className="font-display font-extrabold">
-            Aa
-          </span>
-          Big text
-        </button>
-      </nav>
-    </div>
+        <nav aria-label="Main navigation" className="flex items-center gap-1">
+          <button
+            type="button"
+            aria-pressed={isElder}
+            onClick={toggleElder}
+            className={cn(
+              control,
+              "gap-1.5",
+              isElder ? "bg-gold font-semibold text-gold-ink" : "bg-card text-warm hover:bg-elevated",
+            )}
+          >
+            <span aria-hidden="true" className="font-display font-extrabold">
+              Aa
+            </span>
+            Big text
+          </button>
+        </nav>
+      </div>
     </header>
   );
 }

@@ -77,6 +77,8 @@ test("a family creates a room, draws, plays and reveals", async ({ browser, page
   await host.getByRole("button", { name: "Save", exact: true }).click();
   await expect(host.getByText("Kid, Uncle Boy plays for them")).toBeVisible();
   await expect(host.getByText("Household 1").first()).toBeVisible();
+  await host.getByRole("button", { name: "Show a QR code" }).click();
+  await expect(host.getByRole("img", { name: /QR code that opens/ })).toBeVisible();
   await noSideScroll(host);
   await shot(host, "05-organize");
 
@@ -97,6 +99,7 @@ test("a family creates a room, draws, plays and reveals", async ({ browser, page
   await boy.getByLabel("Link, if you have one").fill("example.com/tongs");
   await boy.getByRole("button", { name: "Save wish" }).click();
   await expect(boy.getByText("Barbecue tongs")).toBeVisible();
+  await expect(boy.getByText("2 more sleeps until gifts")).toBeVisible();
   await noSideScroll(boy);
   await shot(boy, "08-in");
 
@@ -142,6 +145,9 @@ test("a family creates a room, draws, plays and reveals", async ({ browser, page
       await shot(page, "09d-confetti");
     }
     await expect(page.getByRole("button", { name: "Hide it" })).toBeVisible();
+    // The checklist is each player's own, even on a shared phone.
+    await expect(page.getByLabel("Found the gift")).not.toBeChecked();
+    await page.getByLabel("Found the gift").check();
     await page.getByLabel("Letter", { exact: true }).fill(`Thank you for this year. Love, ${name}`);
     await page.getByRole("button", { name: "Seal my letter" }).click();
     await expect(page.getByRole("button", { name: "Letter saved" })).toBeVisible();
@@ -166,6 +172,9 @@ test("a family creates a room, draws, plays and reveals", async ({ browser, page
   // Uncle Boy goes back from Junior to himself without a PIN.
   await boy.getByRole("button", { name: "Switch to Uncle Boy" }).click();
   await expect(boy.getByText("Playing as Uncle Boy")).toBeVisible();
+  await boy.getByRole("tab", { name: "My person" }).click();
+  await boy.getByRole("button", { name: "Show my person" }).click();
+  await expect(boy.getByLabel("Found the gift")).toBeChecked();
 
   await host.goto(`/r/${code}/organize`);
   await host.getByRole("button", { name: "Show the hints" }).click();
@@ -182,6 +191,8 @@ test("a family creates a room, draws, plays and reveals", async ({ browser, page
   await tv.goto(`/r/${code}/tv`);
   await expect(tv.getByRole("heading", { name: "Reveal Night" })).toBeVisible();
   await shot(tv, "13-tv-waiting");
+  await tv.getByRole("button", { name: "Turn on the sound" }).click();
+  await expect(tv.getByRole("button", { name: "Turn on the sound" })).toHaveCount(0);
 
   await host.getByRole("button", { name: "Start Reveal Night" }).click();
   await host.getByRole("button", { name: "Start the night" }).click();
@@ -194,7 +205,7 @@ test("a family creates a room, draws, plays and reveals", async ({ browser, page
     await host.getByRole("button", { name: "Show the real Santa" }).click();
     await expect(tv.getByText(/It was/)).toBeVisible();
     await expect(tv.getByText("Thank you for this year")).toHaveCount(0);
-    await tv.waitForTimeout(500);
+    await tv.waitForTimeout(person === 1 ? 2_100 : 500); // The drumroll, once.
     if (person === 1) await shot(tv, "15-tv-santa");
     await host.getByRole("button", { name: "Show the letter" }).click();
     await expect(tv.getByText("Thank you for this year")).toBeVisible();

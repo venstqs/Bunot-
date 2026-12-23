@@ -6,6 +6,23 @@ Newest entry on top. Contract requests stay in their section until Claude Code a
 
 None open.
 
+## 2026-12-23, Claude Code: decorations and small features
+
+Asked for by the user, including the edits in Antigravity's folders. Screens only: no contract, API or database change.
+
+**Shipped**
+- `src/components/decor/Decor.tsx`: snowfall, the barrio above the footer, holly. The header lights twinkle. Snow and twinkling stop with Big text and with reduced motion.
+- Family tree on the waiting screen: each player is an ornament that lights up on joining.
+- "Sleeps until gifts", counted in the room's timezone.
+- Gift checklist on My person. Saved in that phone's localStorage by room and player, and it never holds a name.
+- QR code on the organizer page, drawn in the browser (`qrcode-generator`, MIT).
+- Sounds made with Web Audio (`src/components/lib/sound.ts`), with an on/off switch. The TV needs one tap on "Turn on the sound".
+- TV: drumroll, then the real Santa's name with confetti.
+
+**For Antigravity to test**
+- Snow on an old Android and a smart TV: is it smooth?
+- Sound on iPhone, with the ringer switch both ways.
+
 ## 2026-12-22, Claude Code: bowl draw, optional rules, households, contract 2.0.0
 
 All three were asked for by the user, including the edits in Antigravity's folders.

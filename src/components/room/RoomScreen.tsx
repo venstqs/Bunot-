@@ -7,8 +7,9 @@ import { Button, buttonClasses, Chip, ErrorNote, ProgressBar } from "@/component
 import { api } from "@/lib/api-client";
 import type { Me } from "@/lib/contract";
 import { cn } from "../lib/cn";
-import { addDays, formatLocalDate, roomLine } from "../lib/format";
+import { addDays, formatLocalDate, roomLine, sleepsUntil } from "../lib/format";
 import { CopyButton } from "./CopyButton";
+import { FamilyTree } from "./FamilyTree";
 import { JoinScreen } from "./JoinScreen";
 import { MyPerson } from "./MyPerson";
 import { AfterTheNight, RevealTonight } from "./RevealNight";
@@ -107,11 +108,18 @@ function PlayerHome({ me, version, refresh, setMe }: HomeProps) {
 
 function PlayingAs({ me, setMe }: { me: Me; setMe: (me: Me) => void }) {
   const [error, setError] = useState<string | null>(null);
+  const { room } = me;
+  const sleeps = sleepsUntil(room.exchangeDate, room.timezone);
   return (
     <div className="mb-8">
       <p className="text-sm text-muted">
         {me.room.name}. Playing as <strong className="text-warm">{me.player.displayName}</strong>
       </p>
+      {sleeps >= 0 && room.status !== "reveal" && room.status !== "done" ? (
+        <p className="mt-1 font-display font-bold text-gold">
+          {sleeps === 0 ? "Gifts are today!" : `${sleeps} more ${sleeps === 1 ? "sleep" : "sleeps"} until gifts`}
+        </p>
+      ) : null}
       {me.canPlayAs.length > 0 ? (
         <div className="mt-3 flex flex-wrap items-center gap-2">
           {me.canPlayAs.map((p) => (
@@ -156,7 +164,16 @@ function BeforeTheDraw({ me, reload }: { me: Me; reload: () => void }) {
       ) : null}
       {room.wishlists ? <WishlistEditor wishes={me.wishlist} onSaved={reload} /> : null}
       <section>
-        <ProgressBar label="Joined so far" value={joined} max={room.players.length} />
+        <h2 className="text-2xl font-bold">The family tree</h2>
+        <p className="mt-1 mb-4 text-muted">
+          {joined === room.players.length
+            ? "Everyone's here, and the star is lit."
+            : "Everyone who joins lights up. The star waits for the last one."}
+        </p>
+        <FamilyTree players={room.players} meId={player.id} />
+        <div className="mt-6">
+          <ProgressBar label="Joined so far" value={joined} max={room.players.length} />
+        </div>
         <ul className="mt-4 flex flex-wrap gap-2">
           {room.players.map((p) => (
             <li

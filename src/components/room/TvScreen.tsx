@@ -1,13 +1,19 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState, type ReactNode } from "react";
-import { buttonClasses } from "@/components/ui";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { Barrio, Holly, Snowfall } from "@/components/decor/Decor";
+import { playChime, playDrumroll, SOUND_KEY } from "@/components/lib/sound";
+import { useStored } from "@/components/lib/useStored";
+import { buttonClasses, Confetti } from "@/components/ui";
 import { api } from "@/lib/api-client";
 import type { RevealCard } from "@/lib/contract";
 import { nextLabel, useReveal } from "./RevealNight";
 import { Awards, ScoreList, useLeaderboard } from "./Scores";
 import { useLive } from "./useRoom";
+
+/** The drumroll between "It was" and the name. */
+const DRUMROLL_MS = 1_300;
 
 /** Reveal Night, sized for a TV across the room. Everything scales with the screen. */
 export function TvScreen({ code }: { code: string }) {
@@ -33,6 +39,22 @@ export function TvScreen({ code }: { code: string }) {
     return () => window.removeEventListener("keydown", onKey);
   });
 
+  // Browsers stay silent until someone taps the page, so the TV has to be asked once.
+  const [hasSound, setHasSound] = useState(false);
+  const [, saveSound] = useStored(SOUND_KEY);
+  const lastStep = useRef<string | null>(null);
+  const step = card ? `${card.index} ${card.step}` : (state?.phase ?? null);
+  useEffect(() => {
+    const isNew = lastStep.current !== null && lastStep.current !== step;
+    lastStep.current = step;
+    if (!hasSound || !isNew) return;
+    if (step === "finished") playChime();
+    if (!step?.endsWith(" santa")) return;
+    playDrumroll(DRUMROLL_MS);
+    const timer = window.setTimeout(playChime, DRUMROLL_MS);
+    return () => window.clearTimeout(timer);
+  }, [step, hasSound]);
+
   const hasWeek = room?.hasWeek ?? true;
   let content: ReactNode;
   if (error && !state) {
@@ -57,6 +79,12 @@ export function TvScreen({ code }: { code: string }) {
         <p className="mt-8 text-[clamp(1.1rem,2.2vw,2.25rem)] text-muted">
           Get everyone to the sofa. The organizer starts it from their phone.
         </p>
+        {/* Lifts the words clear of the rooftops. */}
+        <div className="h-[24vh]" />
+        <div className="absolute inset-x-0 bottom-0 -z-10">
+          <Barrio className="h-[22vh] min-h-0" />
+          <div className="h-[10vh] bg-card" />
+        </div>
       </Center>
     );
   } else if (state.phase === "finished") {
@@ -67,8 +95,22 @@ export function TvScreen({ code }: { code: string }) {
 
   return (
     <div className="fixed inset-0 z-40 overflow-y-auto bg-ground px-[5vw] py-[4vh]">
+      <Snowfall forever />
       {content}
       <div className="fixed right-[2vw] bottom-[2vh] flex items-center gap-4 text-sm text-muted">
+        {!hasSound && state && state.phase !== "finished" ? (
+          <button
+            type="button"
+            onClick={() => {
+              saveSound("on");
+              setHasSound(true);
+              playChime();
+            }}
+            className={buttonClasses({ variant: "secondary" })}
+          >
+            Turn on the sound
+          </button>
+        ) : null}
         {canRun && card && state?.phase === "in_progress" ? (
           <button
             type="button"
@@ -127,24 +169,29 @@ function Card({ card, total, hasWeek }: { card: RevealCard; total: number; hasWe
             </p>
           ) : null}
           {showSanta ? (
-            <div key={`santa ${card.index}`} className="mt-[3vh] motion-safe:animate-[bunot-fade-up_0.5s_ease-out]">
+            <div key={`santa ${card.index}`} className="relative mt-[3vh] motion-safe:animate-[bunot-fade-up_0.5s_ease-out]">
               <p className={label}>{!hasWeek ? "It was" : card.guessedRight ? "And that's right. It was" : "It was really"}</p>
               <p
-                className={`font-condensed leading-[0.88] font-extrabold break-words text-gold ${
+                style={{ animationDelay: `${DRUMROLL_MS}ms` }}
+                className={`origin-left font-condensed leading-[0.88] font-extrabold break-words text-gold motion-safe:animate-[bunot-stamp_0.35s_cubic-bezier(.2,1.4,.4,1)_both] ${
                   isLetter ? "text-[clamp(3rem,7.5vw,9rem)]" : "text-[clamp(4rem,12vw,14rem)]"
                 }`}
               >
                 {card.santa.displayName}
               </p>
+              <div aria-hidden="true" className="pointer-events-none absolute top-1/2 left-1/3 scale-[2.4]">
+                <Confetti wait={DRUMROLL_MS} />
+              </div>
             </div>
           ) : null}
         </div>
         {isLetter ? (
           <div
             key={`letter ${card.index}`}
-            className="max-h-[78vh] min-w-0 overflow-y-auto rounded-slip bg-paper p-[3vw] text-ink shadow-[0_30px_60px_-20px_rgba(0,0,0,0.8)] motion-safe:animate-[bunot-fade-up_0.5s_ease-out]"
+            className="relative max-h-[78vh] min-w-0 overflow-y-auto rounded-slip bg-paper p-[3vw] text-ink shadow-[0_30px_60px_-20px_rgba(0,0,0,0.8)] motion-safe:animate-[bunot-fade-up_0.5s_ease-out]"
           >
-            <p className="text-[clamp(1rem,1.6vw,1.75rem)] text-ink-berry">A letter for {card.player.displayName}</p>
+            <Holly className="absolute top-[1vw] right-[1vw] w-[clamp(4rem,8vw,9rem)]" />
+            <p className="pr-[8vw] text-[clamp(1rem,1.6vw,1.75rem)] text-ink-berry">A letter for {card.player.displayName}</p>
             {card.liham ? (
               <p
                 className="mt-[1.5vh] leading-snug break-words whitespace-pre-wrap"

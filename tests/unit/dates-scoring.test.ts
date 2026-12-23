@@ -1,3 +1,4 @@
+import { sleepsUntil } from "@/components/lib/format";
 import { describe, expect, it } from "vitest";
 import { MOCK_HULA_DAYS, mockAssignments, mockGuesses, mockHints, mockPlayers } from "@/lib/mocks/data";
 import { fitHulaDays, hulaDayOn, localToday } from "@/server/dates";
@@ -28,6 +29,15 @@ describe("Hula days", () => {
   it("never opens a week in a room that skips it", () => {
     expect(fitHulaDays("2027-12-24", "2027-12-24", 0)).toBe(0);
     expect(hulaDayOn("2027-12-30", "2027-12-24", 0)).toBe(0);
+  });
+});
+
+describe("the countdown", () => {
+  it("counts sleeps in the room's timezone", () => {
+    const now = new Date("2026-12-22T16:30:00Z"); // Already the 23rd in Manila.
+    expect(sleepsUntil("2026-12-24", "Asia/Manila", now)).toBe(1);
+    expect(sleepsUntil("2026-12-24", "America/New_York", now)).toBe(2);
+    expect(sleepsUntil("2026-12-20", "Asia/Manila", now)).toBeLessThan(0);
   });
 });
 

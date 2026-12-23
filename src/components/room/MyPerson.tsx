@@ -1,10 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { Button, DrawStage, ErrorNote, TextArea, useDrawShow, WishlistEmpty, WishlistItem } from "@/components/ui";
+import { Button, DrawStage, ErrorNote, SoundToggle, TextArea, useDrawShow, WishlistEmpty, WishlistItem } from "@/components/ui";
 import { api } from "@/lib/api-client";
 import { LIMITS, type Me, type MyMonito } from "@/lib/contract";
 import { roomLine } from "../lib/format";
+import { GiftChecklist } from "./GiftChecklist";
 import { errorText } from "./useRoom";
 
 /** The slip with the person you drew. Folded every time the screen opens, in case someone is looking. */
@@ -70,6 +71,7 @@ export function MyPerson({ me, onSeen }: { me: Me; onSeen: () => void }) {
         {!open ? (
           <p className="mt-3 text-center text-sm text-muted">Make sure no one is looking at your screen.</p>
         ) : null}
+        {phase === "bowl" ? <SoundToggle /> : null}
         <div className="mt-3 w-full">
           <ErrorNote>{error}</ErrorNote>
         </div>
@@ -89,6 +91,7 @@ export function MyPerson({ me, onSeen }: { me: Me; onSeen: () => void }) {
               </div>
             </>
           ) : null}
+          {canWrite ? <GiftChecklist code={me.room.code} playerId={me.player.id} /> : null}
           {canWrite ? <LetterWriter saved={me.liham} name={monito.monito.displayName} onSaved={onSeen} /> : null}
         </section>
       ) : null}

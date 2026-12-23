@@ -38,8 +38,8 @@ html {
 }
 
 body {
+  /* The ground color is on html, so the snow can fall between it and the page. */
   font-family: var(--font-sans);
-  background-color: var(--bunot-ground);
   color: var(--bunot-warm);
   min-height: 100dvh;
   overflow-x: clip;
@@ -68,6 +68,60 @@ p {
   font-family: var(--font-display);
   font-stretch: 75%;
   font-variation-settings: "opsz" 96;
+}
+
+/* Decorations. Both stop with Big text, and with reduced motion. */
+.bunot-snow > span {
+  position: absolute;
+  top: -10px;
+  border-radius: 50%;
+  background: var(--bunot-warm);
+  animation: bunot-snow linear;
+}
+
+.bunot-twinkle {
+  animation: bunot-twinkle 1.8s steps(5) infinite alternate;
+}
+
+html[data-elder="true"] .bunot-snow {
+  display: none;
+}
+
+html[data-elder="true"] .bunot-twinkle {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bunot-snow {
+    display: none;
+  }
+}
+
+@keyframes bunot-snow {
+  to {
+    transform: translate(var(--drift), calc(100vh + 20px));
+  }
+}
+
+@keyframes bunot-twinkle {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.25;
+  }
+}
+
+/* The real Santa's name on the TV, after the drumroll. */
+@keyframes bunot-stamp {
+  from {
+    opacity: 0;
+    transform: scale(1.35);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 @keyframes bunot-shake {

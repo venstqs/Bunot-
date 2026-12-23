@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Button, buttonClasses, ErrorNote } from "@/components/ui";
 import { api, ApiRequestError } from "@/lib/api-client";
 import type { Me, MyKeepsake, RevealCard, RevealState } from "@/lib/contract";
+import { Holly } from "../decor/Decor";
 import { CopyButton } from "./CopyButton";
 import { Awards, ScoreList, useLeaderboard } from "./Scores";
 import { errorText } from "./useRoom";
@@ -112,8 +113,9 @@ export function RevealTonight({ me, version, onChange }: { me: Me; version: numb
 
 export function Letter({ to, from, text }: { to: string; from: string; text: string | null }) {
   return (
-    <div className="mt-6 rounded-slip bg-paper p-6 text-ink">
-      <p className="text-sm text-ink-berry">A letter for {to}</p>
+    <div className="relative mt-6 rounded-slip bg-paper p-6 text-ink">
+      <Holly className="absolute -top-4 right-3 w-16" />
+      <p className="pr-16 text-sm text-ink-berry">A letter for {to}</p>
       {text ? (
         <p className="mt-2 leading-relaxed break-words whitespace-pre-wrap">{text}</p>
       ) : (

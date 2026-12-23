@@ -12,7 +12,8 @@ export default defineConfig({
   reporter: process.env.CI ? "github" : "list",
   use: {
     baseURL: process.env.BASE_URL ?? `http://localhost:${port}`,
-    trace: "retain-on-failure",
+    // No film: the snow never holds still, and recording it slowed the tests until they failed.
+    trace: { mode: "retain-on-failure", screenshots: false },
     actionTimeout: 8_000,
     ...(process.env.CHROMIUM_PATH ? { launchOptions: { executablePath: process.env.CHROMIUM_PATH } } : {}),
   },

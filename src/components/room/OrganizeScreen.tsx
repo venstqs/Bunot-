@@ -10,7 +10,9 @@ import { formatLocalDate, roomLine, ROOM_STATUS_LABEL } from "../lib/format";
 import { CopyButton } from "./CopyButton";
 import { DetailsFields, detailsReady, fromDetails, toDetails, type Details } from "./DetailsFields";
 import { Households, type HouseholdMap } from "./Households";
+import { Holly } from "../decor/Decor";
 import { AddNames, PairPicker } from "./PeopleFields";
+import { QrCode } from "./QrCode";
 import { errorText, useLive } from "./useRoom";
 
 type Change = RequestOf<"updateRoom">;
@@ -139,14 +141,30 @@ function Section({ title, intro, children }: { title: string; intro?: string; ch
 }
 
 function Invite({ settings: { room } }: { settings: RoomSettings }) {
+  const [showQr, setShowQr] = useState(false);
   return (
-    <div className="rounded-slip bg-paper p-6 text-ink">
+    <div className="relative rounded-slip bg-paper p-6 text-ink">
+      <Holly className="absolute -top-4 right-3 w-16" />
       <p className="text-ink-soft">Send this to the family group chat</p>
       <p className="mt-1 font-condensed text-6xl leading-none font-extrabold tracking-wide text-ink-berry">{room.code}</p>
       <p className="mt-2 text-sm text-ink-soft">The link opens the room. The code works too, typed on the home page.</p>
       <div className="mt-4">
         <CopyButton path={`/r/${room.code}`} label="Share the link" share={`Join our Secret Santa, ${room.name}. Tap your name:`} variant="primary" fullWidth />
       </div>
+      <button
+        type="button"
+        aria-expanded={showQr}
+        onClick={() => setShowQr(!showQr)}
+        className="mt-3 min-h-[var(--bunot-touch-min)] w-full cursor-pointer font-semibold text-ink underline underline-offset-4"
+      >
+        {showQr ? "Hide the QR code" : "Show a QR code"}
+      </button>
+      {showQr ? (
+        <div className="mt-2">
+          <QrCode path={`/r/${room.code}`} label={`QR code that opens ${room.name}`} />
+          <p className="mt-2 text-center text-sm text-ink-soft">Point a phone camera at it to join.</p>
+        </div>
+      ) : null}
     </div>
   );
 }

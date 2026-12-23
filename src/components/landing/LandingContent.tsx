@@ -45,7 +45,9 @@ const FAMILY = [
   { title: "Any phone, even Grandma's", body: "It runs in the browser on old Androids, iPhones, laptops and smart TVs." },
   { title: "Big text with one tap", body: "Bigger words and one button per screen, for anyone who needs it." },
   { title: "No accounts", body: "No email, no password, no sign-up. A name and a 4‑digit PIN." },
-  { title: "Your budget, in pesos", body: "Set it once, and everyone sees it right next to their person's wishes." },
+  { title: "Your rules, or none", body: "A budget, wishlists and the guessing game are all optional. Keep what your family enjoys." },
+  { title: "Scan and you're in", body: "Everyone in the same room? Show them the QR code and they can join from the sofa." },
+  { title: "Same house, never paired", body: "Group the people who live together, and they won't draw each other." },
 ] as const;
 
 const POINTS = [

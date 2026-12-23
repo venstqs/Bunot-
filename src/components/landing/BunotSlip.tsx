@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Button, DrawStage, useDrawShow } from "@/components/ui";
+import { Button, DrawStage, SoundToggle, useDrawShow } from "@/components/ui";
 
 /** Sample names for the demo. Not the mock room, and never real data. */
 const SLIPS = [
@@ -53,6 +53,7 @@ export function BunotSlip() {
       >
         {busy ? "Mixing the bowl…" : open ? "Draw another" : "Try drawing a name"}
       </Button>
+      <SoundToggle />
     </div>
   );
 }

@@ -33,6 +33,14 @@ No app to install. No email. No password. Just a name and a 4-digit PIN.
 
 ![The TV on Reveal Night, with a wrong guess crossed out, the real Santa in gold, and their letter](docs/images/tv.png)
 
+### The fun parts
+
+- **The bowl.** Slips tumble, one rises out, a pause, then confetti. With sound, or without if you're hiding in a quiet room.
+- **The family tree.** Everyone who joins becomes an ornament. The star lights up when the last person is in.
+- **The drumroll.** On the TV, right before each real Santa's name.
+- **Scan to join.** A QR code for everyone already in the room.
+- **Sleeps until gifts,** a private gift checklist, snow, and a barrio full of parols.
+
 ### Points
 
 | Award | How to win it |

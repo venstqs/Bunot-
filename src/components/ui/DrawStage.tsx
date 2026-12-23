@@ -2,6 +2,7 @@
 
 import { useCallback, useState, type CSSProperties } from "react";
 import { cn } from "../lib/cn";
+import { playChime, playPick, playRustle } from "../lib/sound";
 import { Slip, type SlipProps } from "./Slip";
 
 /**
@@ -15,7 +16,7 @@ const RISE_MS = 750;
 /** The held breath between having a slip in hand and reading it. */
 const BREATH_MS = 550;
 
-const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /** Runs the show around `prepare`, which gets the name ready while the slips tumble. */
 export function useDrawShow(initial: DrawPhase) {
@@ -24,19 +25,23 @@ export function useDrawShow(initial: DrawPhase) {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       await prepare();
       setPhase("open");
+      playChime();
       return;
     }
     setPhase("mixing");
+    playRustle(MIX_MS);
     try {
-      await Promise.all([prepare(), wait(MIX_MS)]);
+      await Promise.all([prepare(), pause(MIX_MS)]);
     } catch (error) {
       setPhase("bowl");
       throw error;
     }
     setPhase("picked");
+    playPick();
     navigator.vibrate?.(30);
-    await wait(RISE_MS + BREATH_MS);
+    await pause(RISE_MS + BREATH_MS);
     setPhase("open");
+    playChime();
     navigator.vibrate?.([40, 60, 90]);
   }, []);
   return { phase, setPhase, play };
@@ -145,7 +150,8 @@ function Bowl({ mixing }: { mixing: boolean }) {
   );
 }
 
-function Confetti() {
+/** Waits 260ms by default, until the slip has swung most of the way open. */
+export function Confetti({ wait = 260 }: { wait?: number }) {
   return (
     <div aria-hidden="true" className="absolute top-1/2 left-1/2 motion-reduce:hidden">
       {CONFETTI.map((c, i) => (
@@ -159,8 +165,7 @@ function Confetti() {
               "--x": `${c.x}px`,
               "--y": `${c.y}px`,
               "--turn": `${c.turn}deg`,
-              // After the slip has swung most of the way open.
-              "--delay": `${260 + c.delay}ms`,
+              "--delay": `${wait + c.delay}ms`,
             } as CSSProperties
           }
         />
