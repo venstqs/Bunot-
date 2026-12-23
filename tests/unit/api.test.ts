@@ -506,6 +506,26 @@ describe("the daily job", () => {
     expect((await call("Bearer wrong")).status).toBe(401);
   });
 
+  it.each([
+    ["starts before midnight and ends after it", "2027-12-24T15:50:00Z"],
+    ["starts after midnight", "2027-12-24T16:02:00Z"],
+  ])("leaves a Reveal Night alone that %s", async (_, start) => {
+    vi.stubEnv("CRON_SECRET", "right");
+    at("2027-12-24T11:00:00Z"); // 7 p.m. on the day of the exchange, and only now they draw.
+    const { host, code } = await fullRoom();
+    expect(await host.api.lockRoom(code)).toMatchObject({ status: "hula", hulaDays: 1 });
+    at(start);
+    let state = await host.api.nextReveal(code, { from: null });
+    at("2027-12-24T16:05:00Z"); // 12:05 a.m. on the 25th, when the job runs.
+    expect((await call("Bearer right")).status).toBe(200);
+    expect(await host.api.getReveal(code)).toEqual(state);
+    while (state.phase === "in_progress") {
+      state = await host.api.nextReveal(code, { from: { index: state.card.index, step: state.card.step } });
+    }
+    expect(state.phase).toBe("finished");
+    expect((await host.api.getLeaderboard(code)).entries.length).toBeGreaterThan(2);
+  });
+
   it("opens days and deletes rooms 60 days after the exchange", async () => {
     vi.stubEnv("CRON_SECRET", "right");
     await db.query("delete from rooms");

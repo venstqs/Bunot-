@@ -29,7 +29,11 @@ The user said to continue with what the plan still had open, so this again edits
 
 **Checked**
 - Whole game in Chrome 68, 69, 76, 79, 85, 87, 94 and 108 (Samsung and LG TVs from 2020 to 2024) and in Safari 15.4 (iPhone 7). Every browser test in current Chrome, Safari 16.4 (iPhone 8) and Safari 27.2.
+- On the live site: both full games and Party Mode in current Chrome, and the whole game in Chrome 68.
+- Names drawn on the day itself, and a Reveal Night that starts or ends after midnight while the daily job runs.
 - All of it on a laptop. The two older Safari test builds draw every font at its thinnest, so how the lettering looks there is unchecked.
+
+Live at https://bunot-seven.vercel.app since 2026-12-23, except the sound change, which goes out with the next deploy.
 
 **For Antigravity to test**
 - Reveal Night on a real smart TV, and Party Mode on a real iPhone.
