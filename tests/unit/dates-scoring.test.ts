@@ -39,6 +39,18 @@ describe("the countdown", () => {
     expect(sleepsUntil("2026-12-24", "America/New_York", now)).toBe(2);
     expect(sleepsUntil("2026-12-20", "Asia/Manila", now)).toBeLessThan(0);
   });
+
+  it("still counts on phones that write every date as 12/23/2026", () => {
+    const { prototype } = Intl.DateTimeFormat;
+    const real = Object.getOwnPropertyDescriptor(prototype, "format")!;
+    Object.defineProperty(prototype, "format", { ...real, get: () => () => "12/23/2026" });
+    try {
+      expect(sleepsUntil("2026-12-24", "Asia/Manila", new Date("2026-12-23T04:00:00Z"))).toBe(1);
+      expect(sleepsUntil("2026-12-24", "Asia/Manila", new Date("2026-12-24T04:00:00Z"))).toBe(0);
+    } finally {
+      Object.defineProperty(prototype, "format", real);
+    }
+  });
 });
 
 describe("scoring", () => {

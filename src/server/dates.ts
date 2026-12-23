@@ -1,16 +1,6 @@
 import "server-only";
 
-/** Today's calendar date (YYYY-MM-DD) in a timezone. */
-export function localToday(timezone: string, now = new Date()): string {
-  const parts = new Intl.DateTimeFormat("en-US", {
-    timeZone: timezone,
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).formatToParts(now);
-  const get = (type: string) => parts.find((p) => p.type === type)!.value;
-  return `${get("year")}-${get("month")}-${get("day")}`;
-}
+export { localToday } from "@/lib/today";
 
 /** Whole days from one calendar date to another. Pure date math: UTC here is only a ruler. */
 export function daysBetween(from: string, to: string): number {

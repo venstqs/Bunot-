@@ -84,7 +84,7 @@ export function SiteHeader() {
             <span aria-hidden="true" className="font-display font-extrabold">
               Aa
             </span>
-            Big text
+            <span>Big text</span>
           </button>
         </nav>
       </div>

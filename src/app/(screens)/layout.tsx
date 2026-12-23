@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque, Inter } from "next/font/google";
 import type { ReactNode } from "react";
 import { Barrio, Snowfall } from "@/components/decor/Decor";
+import { earlyScript } from "@/components/layout/earlyScript";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { ElderModeProvider } from "@/components/providers/ElderModeProvider";
 import "@/styles/globals.css";
@@ -16,7 +17,6 @@ const bricolage = Bricolage_Grotesque({
 
 const inter = Inter({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
   variable: "--font-inter",
   display: "swap",
 });
@@ -36,8 +36,6 @@ export const metadata: Metadata = {
   },
 };
 
-const elderModeScript = `try{document.documentElement.dataset.elder=localStorage.getItem("bunot:elder-mode")==="true"?"true":"false"}catch(e){}`;
-
 export const viewport: Viewport = {
   themeColor: "#0E2619",
 };
@@ -50,8 +48,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       suppressHydrationWarning
     >
       <head>
-        {/* Applies Big text before first paint, so the page does not jump after loading. */}
-        <script dangerouslySetInnerHTML={{ __html: elderModeScript }} />
+        <script dangerouslySetInnerHTML={{ __html: earlyScript }} />
       </head>
       <body className="flex min-h-dvh flex-col text-warm">
         <ElderModeProvider>
@@ -61,6 +58,15 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           >
             Skip to content
           </a>
+          <p
+            id="too-old"
+            hidden
+            suppressHydrationWarning
+            className="fixed inset-x-4 bottom-4 z-50 mx-auto max-w-xl rounded-slip bg-paper p-5 text-lg leading-snug text-ink"
+          >
+            Nothing happening? This browser may be too old. Open the link on a phone or laptop instead, or
+            connect a laptop to the TV.
+          </p>
           <Snowfall />
           <SiteHeader />
           <main id="main-content" className="relative flex-1">
@@ -70,7 +76,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             <Barrio />
             <div className="bg-card">
               <p className="mx-auto w-full max-w-5xl px-5 pt-3 pb-8 sm:px-8">
-                Bunot! runs in the browser on any phone, laptop or TV. There is nothing to install.
+                Bunot! runs in the browser on phones, laptops and smart TVs. There is nothing to install.
               </p>
             </div>
           </footer>

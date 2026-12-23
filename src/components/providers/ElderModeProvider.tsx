@@ -25,6 +25,7 @@ export function ElderModeProvider({ children }: { children: ReactNode }) {
 
   // Hydrate preference after mount so SSR and initial client render match.
   useEffect(() => {
+    document.documentElement.dataset.ready = "true"; // The app runs in this browser.
     try {
       const saved = window.localStorage.getItem(STORAGE_KEY) === "true";
       document.documentElement.dataset.elder = saved ? "true" : "false";

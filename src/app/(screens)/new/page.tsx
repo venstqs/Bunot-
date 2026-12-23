@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { CreateRoom } from "@/components/room/CreateRoom";
 import { Id } from "@/lib/contract";
+import { localToday } from "@/lib/today";
 
 export const metadata: Metadata = {
   title: "Create a room",
@@ -9,7 +10,7 @@ export const metadata: Metadata = {
 
 /** The coming Christmas Eve in Manila. */
 function nextChristmasEve() {
-  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Manila" }).format(new Date());
+  const today = localToday("Asia/Manila");
   const year = Number(today.slice(0, 4));
   return today <= `${year}-12-24` ? `${year}-12-24` : `${year + 1}-12-24`;
 }

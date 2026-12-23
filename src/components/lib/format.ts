@@ -1,4 +1,5 @@
 import type { RoomStatus } from "@/lib/contract";
+import { localToday } from "@/lib/today";
 
 const MONTHS = [
   "Jan",
@@ -42,7 +43,7 @@ export function roomLine(room: { budgetPhp: number | null; exchangeDate: string 
 
 /** Nights left until a date, counted in the room's own timezone. Negative once it has passed. */
 export function sleepsUntil(date: string, timezone: string, now = new Date()): number {
-  const today = new Intl.DateTimeFormat("en-CA", { timeZone: timezone }).format(now);
+  const today = localToday(timezone, now);
   return Math.round((Date.parse(`${date}T00:00:00Z`) - Date.parse(`${today}T00:00:00Z`)) / 86_400_000);
 }
 

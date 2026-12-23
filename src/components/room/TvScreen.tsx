@@ -134,6 +134,12 @@ const Center = ({ children }: { children: ReactNode }) => (
   <div className="flex min-h-full flex-col items-center justify-center text-center">{children}</div>
 );
 
+/** Long letters get smaller type before they need scrolling. */
+function letterSize({ length }: string) {
+  if (length < 250) return "text-[clamp(1.1rem,2.5vw,3rem)]";
+  return length < 700 ? "text-[clamp(1.1rem,1.8vw,3rem)]" : "text-[clamp(1.1rem,1.3vw,3rem)]";
+}
+
 function Card({ card, total, hasWeek }: { card: RevealCard; total: number; hasWeek: boolean }) {
   const showSanta = card.step !== "guess";
   const label = "text-[clamp(1.1rem,2.2vw,2.5rem)] text-muted";
@@ -143,7 +149,7 @@ function Card({ card, total, hasWeek }: { card: RevealCard; total: number; hasWe
       <p className="text-[clamp(1rem,1.6vw,1.75rem)] text-muted">
         {card.index + 1} of {total}
       </p>
-      <div className={`grid flex-1 items-center gap-[4vw] ${isLetter ? "md:grid-cols-[1fr_1.1fr]" : ""}`}>
+      <div className={`my-auto grid items-center gap-[4vw] ${isLetter ? "md:grid-cols-[1fr_1.1fr]" : ""}`}>
         <div className="min-w-0">
           <h1
             className={`font-condensed leading-[0.88] font-extrabold break-words ${
@@ -193,13 +199,7 @@ function Card({ card, total, hasWeek }: { card: RevealCard; total: number; hasWe
             <Holly className="absolute top-[1vw] right-[1vw] w-[clamp(4rem,8vw,9rem)]" />
             <p className="pr-[8vw] text-[clamp(1rem,1.6vw,1.75rem)] text-ink-berry">A letter for {card.player.displayName}</p>
             {card.liham ? (
-              <p
-                className="mt-[1.5vh] leading-snug break-words whitespace-pre-wrap"
-                style={{
-                  // Long letters get smaller type before they need scrolling.
-                  fontSize: `clamp(1.1rem, ${card.liham.length < 250 ? 2.5 : card.liham.length < 700 ? 1.8 : 1.3}vw, 3rem)`,
-                }}
-              >
+              <p className={`mt-[1.5vh] leading-snug break-words whitespace-pre-wrap ${letterSize(card.liham)}`}>
                 {card.liham}
               </p>
             ) : (

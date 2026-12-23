@@ -20,7 +20,7 @@ export type PinPadProps = {
 const DIGITS = ["1", "2", "3", "4", "5", "6", "7", "8", "9"] as const;
 
 const keyBase =
-  "flex aspect-square w-full max-w-[76px] mx-auto items-center justify-center rounded-full transition-[background-color,transform] duration-75 cursor-pointer select-none " +
+  "flex aspect-square min-h-[76px] w-full max-w-[76px] mx-auto items-center justify-center rounded-full transition-[background-color,transform] duration-75 cursor-pointer select-none " +
   "focus-visible:outline-2 focus-visible:outline-gold focus-visible:outline-offset-2 " +
   "disabled:opacity-40 disabled:cursor-not-allowed active:scale-95";
 

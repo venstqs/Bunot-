@@ -4,8 +4,6 @@ const HALF = 136; // px, height of one half of the slip
 const SLIP_SWING_MS = 520;
 
 const face = {
-  position: "absolute",
-  inset: 0,
   backfaceVisibility: "hidden",
   WebkitBackfaceVisibility: "hidden",
 } as const;
@@ -34,7 +32,7 @@ export function Slip({ open, pile = true, outside, name, children }: SlipProps) 
           className="absolute inset-x-6 rounded-slip bg-paper-shade shadow-[0_10px_24px_-10px_rgba(0,0,0,0.7)] transition-opacity duration-300"
           style={{ top: HALF / 2, height: HALF, transform, opacity: open || !pile ? 0 : 1 }}
         >
-          <div className="h-2 rounded-t-slip bg-gradient-to-b from-[#d8ccb6] to-transparent" />
+          <div className="h-2 rounded-t-slip bg-linear-to-b from-[#d8ccb6] to-transparent" />
         </div>
       ))}
 
@@ -53,7 +51,7 @@ export function Slip({ open, pile = true, outside, name, children }: SlipProps) 
           className="absolute inset-x-0 overflow-hidden rounded-b-slip bg-paper px-6 pb-5 text-ink shadow-[0_22px_40px_-16px_rgba(0,0,0,0.7)]"
           style={{ top: HALF, height: HALF }}
         >
-          <div className="-mx-6 h-3 bg-gradient-to-b from-[rgba(14,38,25,0.09)] to-transparent" />
+          <div className="-mx-6 h-3 bg-linear-to-b from-[rgba(14,38,25,0.09)] to-transparent" />
           {children}
         </div>
 
@@ -72,7 +70,7 @@ export function Slip({ open, pile = true, outside, name, children }: SlipProps) 
           {/* Outside of the fold, seen while closed. */}
           <div
             style={face}
-            className="flex items-center justify-between gap-4 rounded-slip bg-paper px-6 text-ink shadow-[inset_0_14px_16px_-12px_rgba(14,38,25,0.35)]"
+            className="absolute inset-0 flex items-center justify-between gap-4 rounded-slip bg-paper px-6 text-ink shadow-[inset_0_14px_16px_-12px_rgba(14,38,25,0.35)]"
           >
             <span className="font-display text-2xl font-extrabold tracking-tight text-ink-berry">Bunot!</span>
             <span className="text-right text-sm leading-tight text-ink-soft">{outside}</span>
@@ -80,7 +78,7 @@ export function Slip({ open, pile = true, outside, name, children }: SlipProps) 
           {/* Inside, upright once swung open. */}
           <div
             style={{ ...face, transform: "rotateX(180deg)" }}
-            className="flex flex-col justify-end rounded-t-slip bg-gradient-to-b from-paper from-70% to-[#f4ecdc] px-6 pb-3 text-ink"
+            className="absolute inset-0 flex flex-col justify-end rounded-t-slip bg-linear-to-b from-paper from-70% to-[#f4ecdc] px-6 pb-3 text-ink"
           >
             <p className="text-sm text-ink-soft">You&apos;re the Secret Santa for</p>
             <p
