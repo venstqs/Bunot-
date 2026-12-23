@@ -1,6 +1,8 @@
 import type { NextConfig } from "next";
+import { oldBrowsers } from "./next.old-browsers";
 
 const nextConfig: NextConfig = {
+  ...oldBrowsers,
   poweredByHeader: false,
   serverExternalPackages: ["@node-rs/argon2", "pg", "@electric-sql/pglite"],
   headers: async () => [

@@ -7,7 +7,7 @@ export const earlyScript = `(function (w, root) {
   try { root.dataset.elder = localStorage.getItem("bunot:elder-mode") === "true"; } catch (e) {}
 
   // What the browser on a 2020 TV (Chrome 68) is missing. The first is for Next's own script further
-  // down the page; the files that may run before this one are handled by scripts/after-build.mjs.
+  // down the page; the files that may run before this one are handled by next.old-browsers.ts.
   function add(on, name, value) {
     if (!on[name]) Object.defineProperty(on, name, { value: value, writable: true, configurable: true });
   }

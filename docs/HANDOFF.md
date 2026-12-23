@@ -19,7 +19,7 @@ The user said to continue with what the plan still had open, so this again edits
 - The countdown was missing on iPhones with iOS 16, which write dates in another order. `src/lib/today.ts` is now the only place that works out today's date.
 
 **Old browsers: what to know before editing screens**
-- Tailwind is still written as usual. `postcss.old-browsers.mjs` rewrites its output, `scripts/after-build.mjs` fixes the scripts (part of `pnpm build`), and `earlyScript.ts` fills in what Chrome 68 lacks.
+- Tailwind is still written as usual. `postcss.old-browsers.mjs` rewrites its output, `next.old-browsers.ts` fixes the scripts, both during `pnpm build`, and `earlyScript.ts` fills in what Chrome 68 lacks.
 - The rewrite removes `@layer`, so a class now beats a plain `h1` or `p` rule in `globals.css`.
 - Inline `style` is not rewritten. Use classes for `inset`, `clamp()` and other new CSS.
 - `node scripts/old-browser.mjs <old chrome.exe>` plays a whole room in one of those versions. The top of the file says which TV has which.
