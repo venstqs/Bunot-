@@ -133,7 +133,7 @@ export function PinPad({
                   ? "bg-[var(--bunot-danger-solid)]"
                   : filled
                     ? "scale-110 bg-gold"
-                    : "bg-transparent ring-2 ring-inset ring-border-strong",
+                    : "bg-transparent ring-2 ring-inset ring-muted",
               )}
             />
           );

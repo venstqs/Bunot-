@@ -16,6 +16,7 @@ The user said to continue with what the plan still had open, so this again edits
 - **Crash screens**, `error.tsx` and `global-error.tsx`: "Something broke here", with a reload button.
 - A browser that can't run the site at all says so after 12 seconds, instead of doing nothing.
 - Words typed before a slow page finished loading are kept. They used to vanish, and "Next" stayed off.
+- The four empty PIN dots were almost invisible (2.7:1). They are now 9.5:1.
 - The countdown was missing on iPhones with iOS 16, which write dates in another order. `src/lib/today.ts` is now the only place that works out today's date.
 
 **Old browsers: what to know before editing screens**
