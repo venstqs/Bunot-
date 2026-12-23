@@ -18,6 +18,19 @@ function audio(): AudioContext | null {
   }
 }
 
+/**
+ * The first sound can freeze the page while the browser waits for the speakers: half a second on a
+ * laptop, whole seconds on a busy one. So the screen changes first and the sound joins in, `late`
+ * seconds behind. Safari counts a wait under a second as part of the tap, so iPhones still allow it.
+ */
+function soon(play: (ctx: AudioContext, late: number) => void) {
+  const asked = performance.now();
+  setTimeout(() => {
+    const ctx = audio();
+    if (ctx) play(ctx, (performance.now() - asked) / 1000);
+  }, 50);
+}
+
 function noise(ctx: AudioContext, at: number, seconds: number, volume: number, pitch: number) {
   const buffer = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * seconds), ctx.sampleRate);
   const data = buffer.getChannelData(0);
@@ -50,38 +63,34 @@ function bell(ctx: AudioContext, at: number, pitch: number, volume = 0.12) {
 
 /** Paper slips tumbling in a bowl. */
 export function playRustle(ms: number) {
-  const ctx = audio();
-  if (!ctx) return;
-  for (let t = 0; t < ms / 1000; t += 0.09) {
-    noise(ctx, ctx.currentTime + t, 0.07, 0.12 + Math.random() * 0.12, 2_200 + Math.random() * 2_600);
-  }
+  soon((ctx, late) => {
+    for (let t = late; t < ms / 1000; t += 0.09) {
+      noise(ctx, ctx.currentTime + t - late, 0.07, 0.12 + Math.random() * 0.12, 2_200 + Math.random() * 2_600);
+    }
+  });
 }
 
 /** One name flicking past while the phone picks who's next. */
 export function playTick() {
-  const ctx = audio();
-  if (ctx) noise(ctx, ctx.currentTime, 0.03, 0.4, 1_600);
+  soon((ctx) => noise(ctx, ctx.currentTime, 0.03, 0.4, 1_600));
 }
 
 /** The slip comes out. */
 export function playPick() {
-  const ctx = audio();
-  if (ctx) bell(ctx, ctx.currentTime, 784, 0.08);
+  soon((ctx) => bell(ctx, ctx.currentTime, 784, 0.08));
 }
 
 /** The name is out. */
 export function playChime() {
-  const ctx = audio();
-  if (!ctx) return;
-  [1047, 1319, 1568, 2093].forEach((pitch, i) => bell(ctx, ctx.currentTime + i * 0.11, pitch));
+  soon((ctx) => [1047, 1319, 1568, 2093].forEach((pitch, i) => bell(ctx, ctx.currentTime + i * 0.11, pitch)));
 }
 
 /** Builds up, for the moment before the real Santa's name. */
 export function playDrumroll(ms: number) {
-  const ctx = audio();
-  if (!ctx) return;
   const seconds = ms / 1000;
-  for (let t = 0; t < seconds; t += 0.045) {
-    noise(ctx, ctx.currentTime + t, 0.06, 0.12 + 0.4 * (t / seconds), 190);
-  }
+  soon((ctx, late) => {
+    for (let t = late; t < seconds; t += 0.045) {
+      noise(ctx, ctx.currentTime + t - late, 0.06, 0.12 + 0.4 * (t / seconds), 190);
+    }
+  });
 }

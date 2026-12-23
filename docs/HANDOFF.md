@@ -16,6 +16,7 @@ The user said to continue with what the plan still had open, so this again edits
 - **Crash screens**, `error.tsx` and `global-error.tsx`: "Something broke here", with a reload button.
 - A browser that can't run the site at all says so after 12 seconds, instead of doing nothing.
 - Words typed before a slow page finished loading are kept. They used to vanish, and "Next" stayed off.
+- Sound can't hold up the draw or Reveal Night any more. Chrome freezes the page while it reaches the speakers for the first time: 0.6 s on a laptop, over 2 s on a busy one. `sound.ts` now lets the screen change first.
 - The four empty PIN dots were almost invisible (2.7:1). They are now 9.5:1.
 - The countdown was missing on iPhones with iOS 16, which write dates in another order. `src/lib/today.ts` is now the only place that works out today's date.
 
@@ -24,6 +25,7 @@ The user said to continue with what the plan still had open, so this again edits
 - The rewrite removes `@layer`, so a class now beats a plain `h1` or `p` rule in `globals.css`.
 - Inline `style` is not rewritten. Use classes for `inset`, `clamp()` and other new CSS.
 - `node scripts/old-browser.mjs <old chrome.exe>` plays a whole room in one of those versions. The top of the file says which TV has which.
+- Vercel's automatic attack protection sometimes stops Chrome 87 (LG TVs from 2022) when a page opens. An ordinary browser passes that check by itself within seconds, and once a page is open nothing is stopped. A browser run by a script never passes, so on the live site `old-browser.mjs` can fail with that version.
 
 **Checked**
 - Whole game in Chrome 68, 69, 76, 79, 85, 87, 94 and 108 (Samsung and LG TVs from 2020 to 2024) and in Safari 15.4 (iPhone 7). Every browser test in current Chrome, Safari 16.4 (iPhone 8) and Safari 27.2.
@@ -31,6 +33,7 @@ The user said to continue with what the plan still had open, so this again edits
 
 **For Antigravity to test**
 - Reveal Night on a real smart TV, and Party Mode on a real iPhone.
+- Reveal Night from a laptop on the TV's HDMI, with the sound on.
 - New specs: `party.spec.ts` and `bad-luck.spec.ts`. Shared steps moved to `helpers.ts`.
 
 **Not done**

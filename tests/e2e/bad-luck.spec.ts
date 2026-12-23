@@ -60,3 +60,34 @@ test("a browser that can is never told so", async ({ page }) => {
   await page.waitForTimeout(13_000);
   await expect(page.getByText("This browser may be too old")).toBeHidden();
 });
+
+test("slow speakers don't hold up the draw", async ({ page, browserName }) => {
+  test.skip(browserName !== "chromium", "Only Chrome freezes the page while it waits for them.");
+  const code = await quickRoom(page, { players: ["Uncle Boy", "Maria"] });
+  const lock = await page.evaluate(
+    async (path) => (await fetch(path, { method: "POST", headers: { "content-type": "application/json" }, body: "{}" })).status,
+    `/api/rooms/${code}/lock`,
+  );
+  expect(lock).toBe(200);
+  // Speakers that need two seconds, and a note of what was on screen when they froze the page.
+  await page.addInitScript(() => {
+    let onScreen = "";
+    const look = () => {
+      onScreen = document.body?.innerText ?? "";
+      requestAnimationFrame(look);
+    };
+    look();
+    const Real = window.AudioContext;
+    window.AudioContext = class extends Real {
+      constructor() {
+        super();
+        sessionStorage.setItem("on screen", onScreen);
+        for (const end = performance.now() + 2_000; performance.now() < end; );
+      }
+    };
+  });
+  await page.goto(`/r/${code}`);
+  await page.getByRole("button", { name: "Draw my slip" }).click();
+  await expect(page.getByRole("button", { name: "Hide it" })).toBeVisible();
+  expect(await page.evaluate(() => sessionStorage.getItem("on screen"))).toContain("Mixing the bowl");
+});
