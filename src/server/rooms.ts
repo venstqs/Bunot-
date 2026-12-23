@@ -125,7 +125,7 @@ export async function login({ req, db, code, body, setCookie }: Context<"login">
     const player = rows[0] ?? fail("not_found", "That player is not in this room.");
     const now = Date.now();
     if (player.locked_until && player.locked_until.getTime() > now) {
-      return { lockedUntil: player.locked_until };
+      return { lockedUntil: player.locked_until, isOrganizer: player.is_organizer };
     }
     if (player.pin_hash === null) {
       if (player.managed_by) {
@@ -156,7 +156,8 @@ export async function login({ req, db, code, body, setCookie }: Context<"login">
     return { attemptsLeft: LIMITS.pinAttempts - failed };
   });
   if ("lockedUntil" in result) {
-    fail("pin_locked", "Too many wrong tries. Wait 15 minutes or ask the organizer to reset it.", {
+    const orAsk = result.isOrganizer ? "" : " or ask the organizer to reset it";
+    fail("pin_locked", `Too many wrong tries. Wait 15 minutes${orAsk}.`, {
       lockedUntil: result.lockedUntil!.toISOString(),
     });
   }
@@ -197,10 +198,13 @@ export async function getSettings({ req, db, code }: Context<"getSettings">) {
   return settingsReply(db, room);
 }
 
-const ANY_TIME = ["name", "resetPinPlayerIds"];
+const ANY_TIME = ["name", "resetPinPlayerIds", "myPin"];
 
-export async function updateRoom({ req, db, code, body }: Context<"updateRoom">) {
-  const { room: seen, actor } = await requireOrganizer(db, req, code);
+export async function updateRoom({ req, db, code, body, setCookie }: Context<"updateRoom">) {
+  const { room: seen, actor, player } = await requireOrganizer(db, req, code);
+  if (body.myPin) await rateLimit(db, req, "login");
+  // Slow on purpose, so it is done before the room is locked.
+  const myPinHash = body.myPin && (await hashPin(body.myPin));
   const reply = await db.tx(async (q) => {
     const room = await lockRoomRow(q, seen.id);
     if (!Object.keys(body).every((key) => ANY_TIME.includes(key))) during(room, "setup", "joining");
@@ -278,6 +282,12 @@ export async function updateRoom({ req, db, code, body }: Context<"updateRoom">)
        where room_id = $1 and id = any($2::uuid[])`,
       [room.id, body.resetPinPlayerIds ?? []],
     );
+    if (myPinHash) {
+      await q.query(
+        "update players set pin_hash = $2, failed_pin_count = 0, locked_until = null where id = $1",
+        [actor.id, myPinHash],
+      );
+    }
     return settingsReply(q, await lockRoomRow(q, room.id));
   }).catch((error: unknown) => {
     const { code: pgCode, constraint } = error as { code?: string; constraint?: string };
@@ -286,6 +296,8 @@ export async function updateRoom({ req, db, code, body }: Context<"updateRoom">)
     }
     throw error;
   });
+  // This phone stays in. The organizer's other ones still carry the old PIN's mark, so they are out.
+  if (myPinHash) setCookie(await sessionCookie(player.id, actor.id, myPinHash));
   ping(code, "room-updated");
   return reply;
 }

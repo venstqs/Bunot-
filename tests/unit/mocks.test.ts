@@ -112,6 +112,17 @@ describe("mock behavior", () => {
     expect((await client.revealMonito()).monito.displayName).toBe("Ben");
   });
 
+  it("lets the organizer choose a new PIN", async () => {
+    const organizer = mockPlayerId("Aunt Baby");
+    const client = createMockClient({ status: "hula", as: organizer });
+    await client.updateRoom(mockRoom.code, { myPin: "7777" });
+    await client.logout();
+    await expect(client.login(mockRoom.code, { playerId: organizer, pin: "1234" })).rejects.toMatchObject({
+      code: "wrong_pin",
+    });
+    expect((await client.login(mockRoom.code, { playerId: organizer, pin: "7777" })).player.id).toBe(organizer);
+  });
+
   it("keeps organizer routes from other players", async () => {
     const client = createMockClient({ status: "hula" });
     const calls = [

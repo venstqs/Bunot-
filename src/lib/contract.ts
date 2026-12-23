@@ -5,7 +5,7 @@ import { z } from "zod";
  * Any change: bump the version, update mocks and docs/CONTRACT.md in the same commit,
  * and add a HANDOFF entry.
  */
-export const CONTRACT_VERSION = "2.0.0";
+export const CONTRACT_VERSION = "2.1.0";
 export const CONTRACT_VERSION_HEADER = "x-bunot-contract";
 
 export const LIMITS = {
@@ -158,6 +158,8 @@ export const UpdateRoomRequest = z
     removePlayerIds: z.array(Id).max(LIMITS.maxPlayers),
     blockedPairs: z.array(BlockedPair).max(500),
     resetPinPlayerIds: z.array(Id).max(LIMITS.maxPlayers),
+    /** A new PIN for the organizer, the one person nobody else can reset. Needs no old PIN. */
+    myPin: Pin,
   })
   .partial()
   .refine((r) => Object.keys(r).length > 0, "Nothing to change");

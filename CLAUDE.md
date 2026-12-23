@@ -18,7 +18,7 @@ The full plan is `docs/PLAN.md`; the API and data model are `docs/CONTRACT.md`. 
 - **Privacy.** The browser never queries Supabase tables; everything goes through `src/app/api/`, which checks the session cookie first. RLS is on for every table with no policies, and anon has no grants. The service-role key exists only in `src/server/`.
 - **Never return** another player's assignment, a hint's giver, a guess before Reveal Night, a Liham before its step, or `reveal_state.player_order` (it is the gift chain). Each needs a test.
 - **Send replies only with `sendOk` / `sendError`** from `src/server/reply.ts`. `sendOk` checks the strict contract schema, so an extra field throws instead of leaking.
-- **PINs.** argon2; 5 wrong tries lock that player for 15 minutes; the organizer can reset.
+- **PINs.** argon2; 5 wrong tries lock that player for 15 minutes; the organizer can reset. Their own they can only replace (`myPin`), on a phone that is still logged in.
 - **Draw.** One cycle over all players, `crypto.getRandomValues`, random attempts then backtracking, clear error when impossible, property tests over 10,000 rooms.
 - **Dates.** Hula days are computed in the room's timezone, never UTC.
 - **Contract first.** A change to `contract.ts` bumps `CONTRACT_VERSION` and updates mocks and `docs/CONTRACT.md` in the same commit, plus a HANDOFF entry.

@@ -299,9 +299,9 @@ export function createMockClient(options: MockOptions = {}): ApiClient {
     },
     updateRoom: (b) => {
       organizer();
-      const { addPlayers, updatePlayers, removePlayerIds, blockedPairs, resetPinPlayerIds, ...rest } =
+      const { addPlayers, updatePlayers, removePlayerIds, blockedPairs, resetPinPlayerIds, myPin, ...rest } =
         b;
-      const allowedAnytime = ["name", "resetPinPlayerIds"];
+      const allowedAnytime = ["name", "resetPinPlayerIds", "myPin"];
       if (!Object.keys(b).every((k) => allowedAnytime.includes(k))) during("setup", "joining");
       Object.assign(s.room, rest);
       for (const p of addPlayers ?? []) s.players.push(newPlayer(p.displayName, p.isKid));
@@ -315,6 +315,7 @@ export function createMockClient(options: MockOptions = {}): ApiClient {
       for (const id of resetPinPlayerIds ?? []) {
         Object.assign(find(id), { joined: false, wrongPins: 0 });
       }
+      if (myPin) Object.assign(find(s.actor!), { pin: myPin, wrongPins: 0 });
       return settings();
     },
     lockRoom: () => {

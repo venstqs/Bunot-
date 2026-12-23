@@ -154,6 +154,50 @@ describe("joining", () => {
     expect(codes.filter((c) => c === "pin_locked")).toHaveLength(7);
   });
 
+  it("lets the organizer replace a forgotten PIN on a phone that is still in, and nobody else", async () => {
+    const { host, code, ids, phones } = await fullRoom();
+    const tv = phone();
+    await tv.api.login(code, { playerId: ids.Ana!, pin: "1111" });
+    const lost = phone();
+    for (let i = 0; i < 5; i++) {
+      await expect(lost.api.login(code, { playerId: ids.Ana!, pin: "0000" })).rejects.toThrow();
+    }
+    await expect(lost.api.login(code, { playerId: ids.Ana!, pin: "1111" })).rejects.toThrow(
+      "Too many wrong tries. Wait 15 minutes.",
+    );
+    await host.api.lockRoom(code); // Names are drawn already, and it still works.
+    await host.api.updateRoom(code, { myPin: "7777" });
+
+    expect((await host.api.getMe()).player.displayName).toBe("Ana");
+    await expect(tv.api.getMe()).rejects.toMatchObject({ code: "unauthorized" });
+    await expect(lost.api.login(code, { playerId: ids.Ana!, pin: "1111" })).rejects.toMatchObject({ code: "wrong_pin" });
+    expect((await lost.api.login(code, { playerId: ids.Ana!, pin: "7777" })).player.isOrganizer).toBe(true);
+    expect((await one<{ pin_hash: string }>("select pin_hash from players where id = $1", [ids.Ana])).pin_hash).toMatch(
+      /^\$argon2id\$/,
+    );
+
+    await expect(phones.Ben!.api.updateRoom(code, { myPin: "8888" })).rejects.toMatchObject({ code: "forbidden" });
+    await expect(phone().api.updateRoom(code, { myPin: "8888" })).rejects.toMatchObject({ code: "unauthorized" });
+    expect((await phones.Ben!.api.getMe()).player.displayName).toBe("Ben");
+
+    // Hashing a PIN is slow on purpose, so this counts toward the same limit as logging in.
+    await db.query("update rate_limits set count = 150");
+    await expect(host.api.updateRoom(code, { myPin: "6666" })).rejects.toMatchObject({ status: 429 });
+    expect((await host.api.updateRoom(code, { name: "Still works" })).room.name).toBe("Still works");
+  });
+
+  it("replaces the organizer's PIN, not the kid's, while they play as their kid", async () => {
+    const { host, code, ids } = await fullRoom();
+    const { players } = await host.api.updateRoom(code, { addPlayers: [{ displayName: "Kiko", isKid: true }] });
+    const kid = players.find((p) => p.displayName === "Kiko")!.id;
+    await host.api.updateRoom(code, { updatePlayers: [{ id: kid, managedBy: ids.Ana! }] });
+    await host.api.switchPlayer({ playerId: kid });
+    await host.api.updateRoom(code, { myPin: "7777" });
+    expect((await host.api.getMe()).player.id).toBe(kid);
+    expect((await phone().api.login(code, { playerId: ids.Ana!, pin: "7777" })).player.id).toBe(ids.Ana);
+    expect(await one("select pin_hash from players where id = $1", [kid])).toEqual({ pin_hash: null });
+  });
+
   it("signs old phones out when the organizer resets a PIN", async () => {
     const { host, code, ids, phones } = await fullRoom();
     await host.api.updateRoom(code, { resetPinPlayerIds: [ids.Ben!] });

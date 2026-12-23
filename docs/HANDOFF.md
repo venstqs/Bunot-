@@ -6,6 +6,26 @@ Newest entry on top. Contract requests stay in their section until Claude Code a
 
 None open.
 
+## 2026-12-23, Claude Code: the organizer's own PIN, contract 2.1.0
+
+Nobody could reset the organizer's PIN, and Party Mode signs the organizer out of the phone. One who had forgotten it would have been locked out for good, with no way to start Reveal Night. This edits Antigravity's folders again.
+
+On GitHub, not on the live site yet: that waits for the user's go-ahead.
+
+**Shipped**
+- **Contract 2.1.0:** `updateRoom({ myPin })` gives the organizer a new PIN. It needs no old PIN, only a phone that is still logged in. It lifts a lock, keeps that phone in and signs their other ones out. The mock does the same. No database change.
+- **Party Mode** asks the organizer for their PIN before it signs them out, and "I forgot it" lets them choose a new one there. Nobody else is asked, since the organizer can reset theirs.
+- **Organizer page:** a "Your PIN" section with "Choose a new PIN".
+- **Log out** asks the organizer first.
+- The PIN screen used to tell the organizer to ask the organizer. Now it says where to choose a new one. After 5 wrong tries it only tells them to wait.
+- **Browser tests** wait up to 15 seconds instead of 5. Chrome on Windows holds the page still while the speakers start, once for 7 seconds with four test browsers open, and two tests gave up on a draw that was still going. The bowl keeps mixing on screen meanwhile (filmed), so for people it only means a longer mix.
+
+**Known limit**
+- An organizer who forgot their PIN and has no phone logged in can't be let back in.
+
+**For Antigravity to test**
+- The number pad inside the organizer page, on a real phone.
+
 ## 2026-12-23, Claude Code: Party Mode, older TVs and iPhones, crash screens
 
 The user said to continue with what the plan still had open, so this again edits Antigravity's folders. No contract, API or database change.
@@ -33,7 +53,7 @@ The user said to continue with what the plan still had open, so this again edits
 - Names drawn on the day itself, and a Reveal Night that starts or ends after midnight while the daily job runs.
 - All of it on a laptop. The two older Safari test builds draw every font at its thinnest, so how the lettering looks there is unchecked.
 
-Live at https://bunot-seven.vercel.app since 2026-12-23, except the sound change, which goes out with the next deploy.
+Live at https://bunot-seven.vercel.app since 2026-12-23.
 
 **For Antigravity to test**
 - Reveal Night on a real smart TV, and Party Mode on a real iPhone.
