@@ -74,7 +74,7 @@ test("one phone goes around the room", async ({ page }) => {
       await shot(page, "33-party-pick");
     }
     const hello = page.getByRole("heading", { name: /^Hi, / });
-    await expect(hello).toBeVisible({ timeout: 10_000 });
+    await expect(hello).toBeVisible();
     const isBoy = (await hello.textContent())!.includes("Uncle Boy");
     await setPin(page, isBoy ? "2222" : "3333");
     await page.getByRole("button", { name: "Draw my slip" }).click();

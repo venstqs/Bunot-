@@ -10,6 +10,8 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? "github" : "list",
+  // Chrome on Windows holds the page still while the speakers start: 7 seconds, once, on a busy laptop.
+  expect: { timeout: 15_000 },
   use: {
     baseURL: process.env.BASE_URL ?? `http://localhost:${port}`,
     // No film: the snow never holds still, and recording it slowed the tests until they failed.

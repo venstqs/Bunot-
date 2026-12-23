@@ -51,7 +51,7 @@ test("a browser that can't run the site is told so", async ({ page }) => {
   await page.goto("/new");
   const note = page.getByText("This browser may be too old");
   await expect(note).toBeHidden();
-  await expect(note).toBeVisible({ timeout: 15_000 });
+  await expect(note).toBeVisible();
   await shot(page, "41-too-old");
 });
 
@@ -69,7 +69,7 @@ test("slow speakers don't hold up the draw", async ({ page, browserName }) => {
     `/api/rooms/${code}/lock`,
   );
   expect(lock).toBe(200);
-  // Speakers that need two seconds, and a note of what was on screen when they froze the page.
+  // Speakers that need two seconds in all, and a note of what was on screen when they froze the page.
   await page.addInitScript(() => {
     let onScreen = "";
     const look = () => {
@@ -80,9 +80,10 @@ test("slow speakers don't hold up the draw", async ({ page, browserName }) => {
     const Real = window.AudioContext;
     window.AudioContext = class extends Real {
       constructor() {
+        const end = performance.now() + 2_000;
         super();
         sessionStorage.setItem("on screen", onScreen);
-        for (const end = performance.now() + 2_000; performance.now() < end; );
+        while (performance.now() < end);
       }
     };
   });
