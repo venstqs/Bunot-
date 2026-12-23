@@ -72,9 +72,10 @@ function weekHint({ exchangeDate, hulaDays }: Details) {
   return `Runs ${first} to ${formatLocalDate(addDays(exchangeDate, -1))}. Draw names later than that and it starts the same day, shorter.`;
 }
 
-/** Used to create a room and to change one. */
-export function DetailsFields({ value, onChange }: { value: Details; onChange: (next: Details) => void }) {
-  const set = (change: Partial<Details>) => onChange({ ...value, ...change });
+/** Used to create a room and to change one. Two fields can change at once, so it hands over an update. */
+export function DetailsFields(props: { value: Details; onChange: (update: (old: Details) => Details) => void }) {
+  const { value, onChange } = props;
+  const set = (change: Partial<Details>) => onChange((old) => ({ ...old, ...change }));
   const isListed = ZONES.some(([zone]) => zone === value.timezone);
   return (
     <div className="space-y-5">

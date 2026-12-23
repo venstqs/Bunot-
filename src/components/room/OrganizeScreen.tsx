@@ -414,7 +414,7 @@ function EditDetails({ settings: { room }, busy, change }: SectionProps) {
   const value = draft ?? toDetails(room);
   return (
     <Section title="Date and house rules">
-      <DetailsFields value={value} onChange={setDraft} />
+      <DetailsFields value={value} onChange={(update) => setDraft((old) => update(old ?? toDetails(room)))} />
       <Button
         size="lg"
         fullWidth

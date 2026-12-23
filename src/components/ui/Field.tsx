@@ -1,4 +1,14 @@
-import { useId, type ComponentProps, type ReactNode } from "react";
+"use client";
+
+import {
+  useEffect,
+  useEffectEvent,
+  useId,
+  useRef,
+  type ChangeEvent,
+  type ComponentProps,
+  type ReactNode,
+} from "react";
 import { cn } from "../lib/cn";
 
 /** 16px text, so iPhones do not zoom in when a field takes focus. */
@@ -21,11 +31,28 @@ function Frame({ id, label, hint, className, children }: FieldProps & { id: stri
   );
 }
 
+/**
+ * On a slow phone a form can be filled in before its code arrives. The words stay on the screen, but
+ * nobody was listening, so the next change would wipe them. This passes them on.
+ */
+function useCatchUp<T extends HTMLElement>(catchUp: (field: T) => void) {
+  const ref = useRef<T>(null);
+  const onStart = useEffectEvent(catchUp);
+  useEffect(() => {
+    if (ref.current) onStart(ref.current);
+  }, []);
+  return ref;
+}
+
 export function TextField({ label, hint, className, ...props }: FieldProps & ComponentProps<"input">) {
   const id = useId();
+  const ref = useCatchUp<HTMLInputElement>((target) => {
+    if (props.value === undefined || target.value === String(props.value)) return;
+    props.onChange?.({ target, currentTarget: target } as ChangeEvent<HTMLInputElement, HTMLInputElement>);
+  });
   return (
     <Frame {...{ id, label, hint, className }}>
-      <input id={id} autoComplete="off" className={cn(control, "min-h-[52px]")} {...props} />
+      <input id={id} autoComplete="off" className={cn(control, "min-h-[52px]")} {...props} ref={ref} />
     </Frame>
   );
 }
@@ -59,6 +86,9 @@ export function Toggle(props: {
   children?: ReactNode;
 }) {
   const id = useId();
+  const ref = useCatchUp<HTMLInputElement>(({ checked }) => {
+    if (checked !== props.checked) props.onChange(checked);
+  });
   return (
     <div className="rounded-control bg-card p-4">
       <label className="flex cursor-pointer items-center gap-4">
@@ -69,6 +99,7 @@ export function Toggle(props: {
           </span>
         </span>
         <input
+          ref={ref}
           type="checkbox"
           role="switch"
           aria-label={props.label}
