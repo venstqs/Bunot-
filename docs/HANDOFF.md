@@ -10,7 +10,7 @@ None open.
 
 Nobody could reset the organizer's PIN, and Party Mode signs the organizer out of the phone. One who had forgotten it would have been locked out for good, with no way to start Reveal Night. This edits Antigravity's folders again.
 
-On GitHub, not on the live site yet: that waits for the user's go-ahead.
+Live at https://bunot-seven.vercel.app since 2026-12-23.
 
 **Shipped**
 - **Contract 2.1.0:** `updateRoom({ myPin })` gives the organizer a new PIN. It needs no old PIN, only a phone that is still logged in. It lifts a lock, keeps that phone in and signs their other ones out. The mock does the same. No database change.
@@ -18,7 +18,7 @@ On GitHub, not on the live site yet: that waits for the user's go-ahead.
 - **Organizer page:** a "Your PIN" section with "Choose a new PIN".
 - **Log out** asks the organizer first.
 - The PIN screen used to tell the organizer to ask the organizer. Now it says where to choose a new one. After 5 wrong tries it only tells them to wait.
-- **Browser tests** wait up to 15 seconds instead of 5. Chrome on Windows holds the page still while the speakers start, once for 7 seconds with four test browsers open, and two tests gave up on a draw that was still going. The bowl keeps mixing on screen meanwhile (filmed), so for people it only means a longer mix.
+- **Browser tests** wait up to 15 seconds instead of 5 to 8. Chrome on Windows holds the page still while the speakers start, for up to 10 seconds when the computer is busy, and tests gave up on a draw that was still going. The bowl keeps mixing on screen meanwhile (filmed), so for people it only means a longer mix.
 
 **Known limit**
 - An organizer who forgot their PIN and has no phone logged in can't be let back in.

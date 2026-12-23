@@ -94,6 +94,7 @@ test("slow speakers don't hold up the draw", async ({ page, browserName }) => {
 });
 
 test("an organizer who forgot their PIN chooses a new one", async ({ page, browser }) => {
+  test.setTimeout(120_000);
   const code = await quickRoom(page, { players: ["Uncle Boy", "Maria"] });
   const tv = await newPhone(browser);
   await tv.goto(`/r/${code}`);
