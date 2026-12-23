@@ -74,7 +74,10 @@ A Secret Santa app that leaks is just a list, so keeping secrets is the main fea
 - **The draw is one big circle**, picked with cryptographic randomness and tested on 10,000 random rooms.
 - **Rooms delete themselves** 60 days after the exchange.
 
-One honest limit: the organizer can reset a forgotten PIN, so pick an organizer you trust. A reset signs that person out on every device, so it doesn't go unnoticed.
+Two honest limits:
+
+- The organizer can reset a forgotten PIN, so pick an organizer you trust. A reset signs that person out on every device, so it doesn't go unnoticed.
+- Nobody can reset the organizer's own PIN. They can choose a new one, but only on a phone where they're still logged in.
 
 ## Run it
 

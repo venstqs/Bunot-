@@ -109,6 +109,8 @@ export async function play(browser, site) {
   await open(`${home}/party`);
   await see("One phone, everyone draws");
   await press("Start Party Mode");
+  await see("Your PIN first");
+  for (let i = 0; i < 4; i++) await press("Digit 1");
   await see("Who's next?");
   await picture("7-party");
   await press("AB");

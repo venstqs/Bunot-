@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { PageShell } from "@/components/layout/PageShell";
-import { Button, buttonClasses, Chip, ErrorNote, ProgressBar } from "@/components/ui";
+import { Button, buttonClasses, Chip, ErrorNote, Modal, ProgressBar } from "@/components/ui";
 import { api } from "@/lib/api-client";
 import type { Me } from "@/lib/contract";
 import { cn } from "../lib/cn";
@@ -12,6 +12,7 @@ import { CopyButton } from "./CopyButton";
 import { FamilyTree } from "./FamilyTree";
 import { JoinScreen } from "./JoinScreen";
 import { MyPerson } from "./MyPerson";
+import { organizerOn } from "./OrganizerPin";
 import { AfterTheNight, RevealTonight } from "./RevealNight";
 import { RoomNotReady } from "./RoomNotReady";
 import { Today } from "./Today";
@@ -70,10 +71,37 @@ function PlayerHome({ me, version, refresh, setMe }: HomeProps) {
             TV screen
           </Link>
         ) : null}
-        <Button variant="ghost" onClick={() => void api.logout().then(refresh, refresh)}>
-          Log out
-        </Button>
+        <LogOut isOrganizer={organizerOn(me) !== undefined} refresh={refresh} />
       </nav>
+    </>
+  );
+}
+
+/** Asks the organizer first: a PIN they no longer know would lock them out for good. */
+function LogOut({ isOrganizer, refresh }: { isOrganizer: boolean; refresh: () => Promise<void> }) {
+  const [asking, setAsking] = useState(false);
+  const logOut = () => void api.logout().then(refresh, refresh);
+  return (
+    <>
+      <Button variant="ghost" onClick={() => (isOrganizer ? setAsking(true) : logOut())}>
+        Log out
+      </Button>
+      <Modal
+        open={asking}
+        onClose={() => setAsking(false)}
+        title="Do you know your PIN?"
+        description="It's your only way back in, and nobody can reset the organizer's. If you're not sure, choose a new one first, under Organize the room."
+        footer={
+          <>
+            <Button variant="ghost" onClick={() => setAsking(false)}>
+              Stay logged in
+            </Button>
+            <Button onClick={logOut}>Yes, log out</Button>
+          </>
+        }
+      >
+        {null}
+      </Modal>
     </>
   );
 }

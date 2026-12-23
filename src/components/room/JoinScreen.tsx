@@ -52,7 +52,11 @@ export function PinEntry(props: {
             onComplete={login}
             loading={busy}
             error={error}
-            helperText="Forgot it? Ask the organizer to reset it."
+            helperText={
+              player.isOrganizer
+                ? "Forgot it? On a phone where you're still logged in, open Organize the room and choose a new one."
+                : "Forgot it? Ask the organizer to reset it."
+            }
           />
         ) : (
           <PinSetup onDone={login} loading={busy} error={error} />

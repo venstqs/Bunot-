@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { quickRoom, shot } from "./helpers";
+import { newPhone, noSideScroll, quickRoom, setPin, shot, typePin } from "./helpers";
 
 /** Slow phones, crashes and browsers from another age. */
 test.skip(({ viewport }) => (viewport?.width ?? 0) > 600, "One size is enough.");
@@ -90,4 +90,44 @@ test("slow speakers don't hold up the draw", async ({ page, browserName }) => {
   await page.getByRole("button", { name: "Draw my slip" }).click();
   await expect(page.getByRole("button", { name: "Hide it" })).toBeVisible();
   expect(await page.evaluate(() => sessionStorage.getItem("on screen"))).toContain("Mixing the bowl");
+});
+
+test("an organizer who forgot their PIN chooses a new one", async ({ page, browser }) => {
+  const code = await quickRoom(page, { players: ["Uncle Boy", "Maria"] });
+  const tv = await newPhone(browser);
+  await tv.goto(`/r/${code}`);
+  await tv.getByRole("button", { name: /Aunt Baby/ }).click();
+  await expect(tv.getByText("open Organize the room and choose a new one")).toBeVisible();
+  await typePin(tv, "1111");
+  await expect(tv.getByRole("heading", { name: "You're in." })).toBeVisible();
+
+  // Logging out with a forgotten PIN would be the end of it, so that asks first.
+  await page.goto(`/r/${code}`);
+  await page.getByRole("button", { name: "Log out" }).click();
+  await expect(page.getByRole("dialog", { name: "Do you know your PIN?" })).toBeVisible();
+  await shot(page, "42-log-out");
+  await page.getByRole("button", { name: "Stay logged in" }).click();
+
+  await page.getByRole("link", { name: "Organize the room" }).click();
+  await page.getByRole("button", { name: "Choose a new PIN" }).click();
+  await setPin(page, "4444");
+  await expect(page.getByText("Your new PIN is set.")).toBeVisible();
+  await noSideScroll(page);
+  await shot(page, "43-new-pin");
+
+  // This phone is still in. The other one is not, and takes only the new PIN.
+  await page.getByRole("link", { name: "Back to your own screen" }).click();
+  await expect(page.getByRole("heading", { name: "You're in." })).toBeVisible();
+  await tv.reload();
+  await tv.getByRole("button", { name: /Aunt Baby/ }).click();
+  await typePin(tv, "1111");
+  await expect(tv.getByText("That PIN is not right.")).toBeVisible();
+  await typePin(tv, "4444");
+  await expect(tv.getByRole("heading", { name: "You're in." })).toBeVisible();
+
+  await tv.getByRole("button", { name: "Log out" }).click();
+  await tv.getByRole("button", { name: "Yes, log out" }).click();
+  await expect(tv.getByRole("heading", { name: "Who are you?" })).toBeVisible();
+  // The question locks the page behind it. That has to be undone.
+  expect(await tv.evaluate(() => document.body.style.overflow)).toBe("");
 });

@@ -26,6 +26,16 @@ test("one phone goes around the room", async ({ page }) => {
   const grid = page.getByRole("heading", { name: "Who's next?" });
   const myPerson = page.getByText("You're the Secret Santa for");
   const isSignedOut = () => page.evaluate(async () => (await fetch("/api/me")).status === 401);
+
+  // The organizer has forgotten their PIN. They find out before the phone signs them out, not after.
+  await expect(page.getByRole("heading", { name: "Your PIN first" })).toBeVisible();
+  await typePin(page, "9999");
+  await expect(page.getByText("That PIN is not right.")).toBeVisible();
+  expect(await isSignedOut()).toBe(false);
+  await noSideScroll(page);
+  await shot(page, "30b-party-own-pin");
+  await page.getByRole("button", { name: "I forgot it" }).click();
+  await setPin(page, "4444");
   await expect(grid).toBeVisible();
   await expect(page.getByText("0 of 4 drew on this phone.")).toBeVisible();
   expect(await isSignedOut()).toBe(true);
@@ -34,7 +44,7 @@ test("one phone goes around the room", async ({ page }) => {
 
   // Being signed in before the party gets the organizer nothing: a PIN, like everyone else.
   await page.getByRole("button", { name: /Aunt Baby/ }).click();
-  await typePin(page, "1111");
+  await typePin(page, "4444");
   await page.getByRole("button", { name: "Draw my slip" }).click();
   await expect(page.getByRole("button", { name: "Hide it and pass it on" })).toBeVisible();
   await expect(myPerson).toBeVisible();
@@ -86,7 +96,8 @@ test("one phone goes around the room", async ({ page }) => {
   await typePin(page, "3333");
   await page.getByRole("button", { name: "Show my person" }).click();
   await expect(page.getByRole("button", { name: "Hide it and pass it on" })).toBeVisible();
-  // A reload in the middle of a turn shows nobody's slip and asks to start again.
+  // A reload in the middle of a turn shows nobody's slip and asks to start again. The organizer can
+  // reset Maria's PIN, so she isn't asked for it.
   await page.reload();
   await expect(page.getByRole("button", { name: "Start Party Mode" })).toBeVisible();
   await expect(myPerson).toHaveCount(0);

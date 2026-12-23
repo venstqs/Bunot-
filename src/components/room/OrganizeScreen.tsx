@@ -11,6 +11,7 @@ import { CopyButton } from "./CopyButton";
 import { DetailsFields, detailsReady, fromDetails, toDetails, type Details } from "./DetailsFields";
 import { Households, type HouseholdMap } from "./Households";
 import { Holly } from "../decor/Decor";
+import { NewOrganizerPin } from "./OrganizerPin";
 import { AddNames, PairPicker } from "./PeopleFields";
 import { QrCode } from "./QrCode";
 import { errorText, useLive } from "./useRoom";
@@ -118,6 +119,7 @@ export function OrganizeScreen({ code }: { code: string }) {
           </Link>
         ) : null}
         <People {...props} isOpen={isOpen} />
+        <YourPin code={code} />
         {isOpen ? (
           <>
             <EditHouseholds {...props} />
@@ -325,6 +327,34 @@ function People({ settings, busy, change, isOpen }: SectionProps & { isOpen: boo
           }}
         />
       ) : null}
+    </Section>
+  );
+}
+
+function YourPin({ code }: { code: string }) {
+  const [step, setStep] = useState<"idle" | "choosing" | "done">("idle");
+  return (
+    <Section
+      title="Your PIN"
+      intro="You can reset anyone's PIN but your own. If you're not sure of yours, choose a new one while you're logged in."
+    >
+      {step === "choosing" ? (
+        <>
+          <NewOrganizerPin code={code} onDone={() => setStep("done")} />
+          <div className="mt-2 text-center">
+            <Button variant="ghost" onClick={() => setStep("idle")}>
+              Keep the old one
+            </Button>
+          </div>
+        </>
+      ) : (
+        <Button variant="secondary" size="lg" fullWidth onClick={() => setStep("choosing")}>
+          Choose a new PIN
+        </Button>
+      )}
+      <p role="status" className={step === "done" ? "mt-3 text-sm text-muted" : "sr-only"}>
+        {step === "done" ? "Your new PIN is set. Other phones and TVs where you were logged in ask for it now." : ""}
+      </p>
     </Section>
   );
 }

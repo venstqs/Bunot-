@@ -13,6 +13,7 @@ import { useStored } from "../lib/useStored";
 import { FamilyTree } from "./FamilyTree";
 import { PinEntry } from "./JoinScreen";
 import { MyPerson } from "./MyPerson";
+import { organizerOn, ProveOrganizerPin } from "./OrganizerPin";
 import { RoomNotReady } from "./RoomNotReady";
 import { errorText, useRoom } from "./useRoom";
 
@@ -29,6 +30,8 @@ export function PartyScreen({ code }: { code: string }) {
   const drawn = stored?.split(" ") ?? [];
   // Only a PIN typed here starts a turn, not whoever was signed in before the party.
   const [turn, setTurn] = useState<string | null>(null);
+  /** The organizer is typing their PIN, before this phone signs them out. */
+  const [proving, setProving] = useState(false);
   /** The kids this grown-up still has to draw for. */
   const [kids, setKids] = useState<Me["canPlayAs"]>([]);
   const [busy, setBusy] = useState(false);
@@ -59,6 +62,7 @@ export function PartyScreen({ code }: { code: string }) {
       await api.logout();
       await refresh();
       setTurn(null);
+      setProving(false);
     });
   function endTurn(playerId: string) {
     store([...new Set([...drawn, playerId])].join(" "));
@@ -93,7 +97,15 @@ export function PartyScreen({ code }: { code: string }) {
       />
     );
   } else if (view.me.player.id !== turn) {
-    content = (
+    const organizer = organizerOn(view.me);
+    content = proving && organizer ? (
+      <ProveOrganizerPin
+        code={code}
+        organizerId={organizer.id}
+        onReady={signOut}
+        onBack={() => setProving(false)}
+      />
+    ) : (
       <>
         <h1 className={TITLE}>One phone, everyone draws</h1>
         <p className="mt-4 text-lg leading-relaxed text-muted">
@@ -103,7 +115,7 @@ export function PartyScreen({ code }: { code: string }) {
         <p className="mt-4 mb-8 leading-relaxed text-muted">
           Starting signs {view.me.player.displayName} out of this phone. The same PIN gets back in.
         </p>
-        <Button size="lg" fullWidth loading={busy} onClick={() => void signOut()}>
+        <Button size="lg" fullWidth loading={busy} onClick={() => (organizer ? setProving(true) : void signOut())}>
           Start Party Mode
         </Button>
       </>
