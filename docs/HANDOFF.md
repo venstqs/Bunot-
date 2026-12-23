@@ -18,6 +18,8 @@ Asked for by the user, including the edits in Antigravity's folders. Screens onl
 - QR code on the organizer page, drawn in the browser (`qrcode-generator`, MIT).
 - Sounds made with Web Audio (`src/components/lib/sound.ts`), with an on/off switch. The TV needs one tap on "Turn on the sound".
 - TV: drumroll, then the real Santa's name with confetti.
+- Live at https://bunot-seven.vercel.app since 2026-12-23. Both walkthroughs pass there.
+- `playwright.config.ts`: traces no longer record a film. The snow never holds still, and filming it slowed the tests until they failed. DOM snapshots are still kept.
 
 **For Antigravity to test**
 - Snow on an old Android and a smart TV: is it smooth?

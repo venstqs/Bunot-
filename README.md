@@ -17,7 +17,7 @@ then find out who your Santa was, live on the TV.
 
 </div>
 
-![Four phone screens: picking your name, opening your slip, today's hint and guess, and the letter and awards afterward](docs/images/phones.png)
+![Four phone screens: picking your name, the family tree lighting up as people join, the bowl of slips to draw from, and today's hint and guess](docs/images/phones.png)
 
 *Bunot* is Filipino for "draw", as in drawing a name from a bowl. A *bunutan* is the family Secret Santa, and this is one that works even when half the family lives abroad.
 
@@ -40,6 +40,8 @@ No app to install. No email. No password. Just a name and a 4-digit PIN.
 - **The drumroll.** On the TV, right before each real Santa's name.
 - **Scan to join.** A QR code for everyone already in the room.
 - **Sleeps until gifts,** a private gift checklist, snow, and a barrio full of parols.
+
+![The TV before Reveal Night starts: snow falling over a row of bahay kubo strung with parols](docs/images/tv-waiting.png)
 
 ### Points
 
